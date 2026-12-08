@@ -18,13 +18,14 @@
   groups.forEach(([label, from, to]) => {
     const g = document.createElement('div'); g.className = 'slot-group';
     g.innerHTML = `<span class="slot-label">${label}</span>`;
+    const row = document.createElement('div'); row.className = 'slot-row'; g.appendChild(row);
     for (let t = from; t <= to; t += .5) {
       const h = Math.floor(t), m = (t - h) * 60, v = fmt(h, m);
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'chip'; b.role = 'radio'; b.setAttribute('aria-checked', 'false'); b.dataset.v = v;
       b.innerHTML = v + (t >= 22 ? ' <small>DJ</small>' : '');
       b.addEventListener('click', () => { state.time = v; $$('.chip', slots).forEach(c => c.setAttribute('aria-checked', String(c === b))); err('errTime', ''); paint(); });
-      g.appendChild(b);
+      row.appendChild(b);
     }
     slots.appendChild(g);
   });
@@ -75,6 +76,7 @@
     const rows = { sDate: niceDate(state.date) || 'Pick a date', sTime: state.time || 'Pick a time', sGuests: `${state.guests} ${state.guests === 1 ? 'guest' : 'guests'}`, sFloor: state.floor, sName: name || '—' };
     Object.entries(rows).forEach(([id, v]) => { const el = $('#' + id); if (prev[id] !== v) { el.textContent = v; bump(el); prev[id] = v; } });
     $('#stamp').classList.toggle('on', !!(state.date && state.time && name && $('#phone').value.trim() && !full.has(state.date) && !closed.has(state.date)));
+    $('#sumLine').textContent = [niceDate(state.date) || 'Pick a date', state.time || 'pick a time', `${state.guests} ${state.guests === 1 ? 'guest' : 'guests'}`].join(' · ');
     $('#sEventRow').hidden = !eventTitle; $('#sEvent').textContent = eventTitle;
   }
   function err(id, msg) { const el = $('#' + id); if (el) el.textContent = msg; }

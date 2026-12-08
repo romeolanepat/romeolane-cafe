@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const LITE = matchMedia('(max-width: 900px), (pointer: coarse)').matches;   // phones and tablets: draw less
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -20,9 +21,11 @@
   let W = 0, H = 0, dpr = 1;
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
 
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = cv.clientWidth; H = cv.clientHeight;
+  function resize(force) {
+    const nw = cv.clientWidth, nh = cv.clientHeight;
+    if (!force && Math.abs(nw - W) < 2 && Math.abs(nh - H) < 2) return;   // the address bar sliding in and out is not a real resize
+    dpr = Math.min(window.devicePixelRatio || 1, LITE ? 1.25 : 2);
+    W = nw; H = nh;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
@@ -62,7 +65,7 @@
     if (night > .05) {
       ctx.fillStyle = rgb(BLUE);
       for (const s of stars) {
-        if (s.y > .88) continue;
+        if (s.y > .88 || (LITE && s.r < .8)) continue;
         const tw = RM ? 1 : .6 + .4 * Math.sin(time * .0012 + s.t);
         ctx.globalAlpha = night * .7 * tw * (1 - s.y * .6);
         ctx.beginPath(); ctx.arc(s.x * W, s.y * y0, s.r, 0, 6.283); ctx.fill();
@@ -137,6 +140,7 @@
           const wz = sg.z0 + 1.2 + c * 2.4;
           const za = wz - walk, zb = wz + 1.3 - walk;
           if (za < ZN) continue;
+          if (LITE && (r + c) % 2) continue;
           if (hash(k, r, c, sd + 2) > .22 + .5 * night) continue;
           const y = 3.5 + r * 3;
           poly([[X(x, za), Y(y, za)], [X(x, zb), Y(y, zb)], [X(x, zb), Y(y + 1.5, zb)], [X(x, za), Y(y + 1.5, za)]],
@@ -216,6 +220,7 @@
       if (lit > .01) {
         const fade = clamp((Z - .7) / 1.6);
         ctx.globalCompositeOperation = 'lighter';
+        if (!LITE) {
         g = ctx.createLinearGradient(0, hy, 0, pb);
         g.addColorStop(0, rgb(GLOW, .18 * lit * fade)); g.addColorStop(1, rgb(GLOW, 0));
         poly([[hx - .05 * k1, hy], [hx + .05 * k1, hy], [hx + 1.7 * k1, pb], [hx - 1.7 * k1, pb]], g);
@@ -227,6 +232,7 @@
         g = ctx.createRadialGradient(0, 0, 0, 0, 0, 2.6 * k1);
         g.addColorStop(0, rgb(GLOW, .28 * lit * fade)); g.addColorStop(1, rgb(GLOW, 0));
         ctx.fillStyle = g; ctx.fillRect(-2.6 * k1, -2.6 * k1, 5.2 * k1, 5.2 * k1); ctx.restore();
+        }
         const R = (1.5 + 3 * lit) * k1;
         g = ctx.createRadialGradient(hx, hy, 0, hx, hy, R);
         g.addColorStop(0, rgb([255, 248, 215], .95 * lit * fade)); g.addColorStop(.18, rgb(GLOW, .5 * lit * fade)); g.addColorStop(1, rgb(GLOW, 0));
@@ -257,9 +263,11 @@
     const done = sm(.955, 1, p);                       // settle on the page's own cream
     if (done > 0) { ctx.fillStyle = rgb(CREAM, done); ctx.fillRect(0, 0, W, H); }
 
-    g = ctx.createRadialGradient(W / 2, H * .5, Math.min(W, H) * .45, W / 2, H * .5, Math.hypot(W, H) * .62);
-    g.addColorStop(0, 'rgba(20,8,6,0)'); g.addColorStop(1, `rgba(20,8,6,${.42 * (1 - flood)})`);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (!LITE) {
+      g = ctx.createRadialGradient(W / 2, H * .5, Math.min(W, H) * .45, W / 2, H * .5, Math.hypot(W, H) * .62);
+      g.addColorStop(0, 'rgba(20,8,6,0)'); g.addColorStop(1, `rgba(20,8,6,${.42 * (1 - flood)})`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
   }
 
   /* ---- two figures walking away, holding hands ---- */
@@ -274,7 +282,7 @@
       else ctx.globalAlpha = alpha;
       ctx.scale(u, u);
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      if (!reflect) { ctx.shadowColor = rgb(GLOW, .35 + .25 * night); ctx.shadowBlur = Math.max(5, 9 * u); }
+      if (!reflect && !LITE) { ctx.shadowColor = rgb(GLOW, .35 + .25 * night); ctx.shadowBlur = Math.max(5, 9 * u); }
       const bob = RM ? 0 : -Math.abs(Math.sin(ph)) * 1.3;
       const mx = -14, wx = 14;
       const handX = 0, handY = -51 + bob * .6;
@@ -337,7 +345,7 @@
       }
       ctx.restore();
     };
-    ctx.save(); drawAll(true); ctx.restore();
+    if (!LITE) { ctx.save(); drawAll(true); ctx.restore(); }
     ctx.save(); drawAll(false); ctx.restore();
     ctx.save(); ctx.globalAlpha = alpha * .5; ctx.fillStyle = 'rgba(12,4,3,.8)';
     ctx.beginPath(); ctx.ellipse(x, feetY + 2, 38 * u, 5 * u, 0, 0, 6.283); ctx.fill(); ctx.restore();
@@ -357,16 +365,18 @@
     cue.style.opacity = String(1 - sm(0, .03, p));
     for (const c of chapters) c.classList.toggle('on', p >= +c.dataset.in && p <= +c.dataset.out);
   }
+  let lastP = -1, lastT = 0, lastMx = 9;
   function loop(time) {
     if (visible || Math.abs(target - cur) > 1e-4) {
-      cur = RM ? target : cur + (target - cur) * .085;
+      cur = RM ? target : cur + (target - cur) * (LITE ? .14 : .085);
       if (Math.abs(target - cur) < 1e-4) cur = target;
-      mouse.x += (mouse.tx - mouse.x) * .05; mouse.y += (mouse.ty - mouse.y) * .05;
-      if (visible) { render(cur, time); paintDom(cur); }
+      if (!LITE) { mouse.x += (mouse.tx - mouse.x) * .05; mouse.y += (mouse.ty - mouse.y) * .05; }
+      const changed = cur !== lastP || Math.abs(mouse.x - lastMx) > .002;
+      if (visible && changed && !(LITE && time - lastT < 30)) { render(cur, time); paintDom(cur); lastP = cur; lastMx = mouse.x; lastT = time; }
     }
     requestAnimationFrame(loop);
   }
-  window.addEventListener('pointermove', e => {
+  if (!LITE) window.addEventListener('pointermove', e => {
     mouse.tx = (e.clientX / innerWidth - .5) * 2; mouse.ty = (e.clientY / innerHeight - .5) * 2;
   }, { passive: true });
 
@@ -426,6 +436,20 @@
     `<div class="cat"><div class="cat-head"><span class="n">0${c + 1}</span><h3>${esc(name)}</h3></div><ul>${items.map(([n, d, note], i) =>
       `<li style="--d:${(i % 6) * 70}ms">${dots ? `<span class="dot ${d}" title="${d === V ? 'Vegetarian' : 'Non-vegetarian'}"></span>` : ''}<div><h4>${esc(n)}</h4>${note ? `<p>${esc(note)}</p>` : ''}</div></li>`).join('')}</ul></div>`).join('');
 
+  // on phones the menu is an accordion, so the page stays short
+  $$('.cat').forEach((c, i) => {
+    if (i === 0) c.classList.add('open');
+    const head = $('.cat-head', c); head.setAttribute('role', 'button'); head.tabIndex = 0; head.setAttribute('aria-expanded', String(i === 0));
+    const toggle = () => {
+      if (!matchMedia('(max-width: 900px)').matches) return;
+      const o = !c.classList.contains('open');
+      $$('.cat').forEach(x => { x.classList.remove('open'); $('.cat-head', x).setAttribute('aria-expanded', 'false'); });   // one section open at a time
+      if (o) { c.classList.add('open'); head.setAttribute('aria-expanded', 'true'); setTimeout(() => c.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60); }
+    };
+    head.addEventListener('click', toggle);
+    head.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  });
+
   // intersection reveals
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15, rootMargin: '0px 0px -8% 0px' });
   $$('[data-reveal],[data-split],.cat li').forEach(el => RM ? el.classList.add('in') : io.observe(el));
@@ -445,7 +469,7 @@
   const gDay = $('#gDay'), gEve = $('#gEve'), gDj = $('#gDj');
   const dClock = $('#dClock'), dAmpm = $('#dAmpm');
   const dCaps = $$('.d-cap'), dTicks = $$('.d-ticks li'), dGlows = $$('.d-glow');
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0; i < (LITE ? 26 : 70); i++) {
     const st = document.createElement('i');
     st.style.left = (hash(i, 31) * 100).toFixed(1) + '%'; st.style.top = (hash(i, 32) * 100).toFixed(1) + '%';
     st.style.animationDelay = (-hash(i, 33) * 3).toFixed(2) + 's';
@@ -461,9 +485,9 @@
         if (hash(k, r, c, 43) > .55) wins += `<rect class="win" x="${(x + 8 + c * 18).toFixed(0)}" y="${(y + 10 + r * 22).toFixed(0)}" width="7" height="10"/>`;
       x += w + 4 + hash(k, 44) * 10; k++;
     }
-    svg.innerHTML = html + wins;
+    svg.innerHTML = html + '<g id="dWins" class="win-g">' + wins + '</g>';
   })();
-  const skyWins = $$('#dSkyline .win');
+  const dWins = $('#dWins');
   const STOPS = [
     [12, [205, 227, 232], [255, 248, 202]],
     [15, [255, 243, 180], [255, 214, 150]],
@@ -497,12 +521,11 @@
     const sx = lerp(.34, .96, us) * vw, sy = (.6 - Math.sin(Math.PI * us) * .42) * vh;
     dSun.style.transform = `translate3d(${sx}px,${sy}px,0)`;
     dSun.style.opacity = String(1 - sm(18.6, 19.6, t));
-    dSun.style.filter = `hue-rotate(${(-sm(15, 19, t) * 22).toFixed(1)}deg) saturate(${(1 + sm(16, 19, t) * .5).toFixed(2)})`;
     const um = clamp((t - 19.2) / 4.3);
     dMoon.style.transform = `translate3d(${lerp(.4, .84, um) * vw}px,${(.5 - Math.sin(Math.PI * um) * .3) * vh}px,0)`;
     dMoon.style.opacity = String(sm(19.4, 20.6, t));
     dStars.style.opacity = String(night * .9);
-    skyWins.forEach(w => { w.style.opacity = String(night * .85 * (.6 + .4 * (parseInt(w.getAttribute('x')) % 3) / 2)); });
+    dWins.style.opacity = String(night * .9);
     dGlows.forEach(g => g.style.opacity = String(sm(17, 19.5, t)));
     // what is on the table
     const vDay = 1 - sm(16, 17.2, t), vEve = sm(16.6, 17.8, t) * (1 - sm(21, 22, t)), vDj = sm(21.7, 22.5, t);
@@ -554,7 +577,7 @@
       rowB.style.transform = `translate3d(${drift - 1100}px,0,0)`;
 
       // parallax decor
-      speeds.forEach(el => {
+      if (!LITE) speeds.forEach(el => {
         const r = el.getBoundingClientRect();
         el.style.transform = `translate3d(0,${((r.top + r.height / 2 - vh / 2) * -parseFloat(el.dataset.speed)).toFixed(1)}px,0)`;
       });
@@ -570,7 +593,7 @@
   window.addEventListener('scroll', queue, { passive: true });
   window.addEventListener('resize', () => { resize(); readProgress(); queue(); });
 
-  resize(); readProgress(); cur = target; onScroll();
+  resize(true); readProgress(); cur = target; onScroll();
   requestAnimationFrame(loop);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { render(cur, 0); onScroll(); });
   window.addEventListener('load', onScroll);

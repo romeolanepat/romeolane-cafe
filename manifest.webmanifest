@@ -1,0 +1,15 @@
+{
+  "name": "Romeo Lane Patna",
+  "short_name": "Romeo Lane",
+  "description": "Café, lounge and fine dining on Boring Road, Patna.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF8CA",
+  "theme_color": "#2D120D",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

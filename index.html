@@ -2,7 +2,7 @@
 <html lang="en" data-type="place">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Romeo Lane Patna — Café, Lounge &amp; Fine Dining on Boring Road</title>
 <meta name="claude:search" content="Website for a multi-level café, lounge and fine-dining house on Boring Road. Scrolling walks a couple down a lamp-lit lane to the restaurant door, then moves through a horizontal day timeline, floors, menu, DJ nights and how to reserve. Lemon, rosewood, coffee and pale blue palette with botanical illustrations. Similar to an immersive scroll-driven restaurant landing page.">
 <meta name="description" content="Romeo Lane Patna: a multi-level café, lounge and fine-dining house on Boring Road. Global and Indian plates, specialty coffee, handcrafted mocktails and DJ nights. Open daily 12 PM – 11:30 PM.">
@@ -14,10 +14,20 @@
 <meta property="og:url" content="https://romeolanepat.github.io/romeolane-cafe/">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["Restaurant", "CafeOrCoffeeShop", "BarOrPub"], "name": "Romeo Lane Patna", "description": "A multi-level café, lounge and fine-dining house on Boring Road, Patna. Modern Indian, Continental, Italian, Asian and Middle Eastern plates, specialty coffee, handcrafted mocktails and DJ nights.", "url": "https://romeolanepat.github.io/romeolane-cafe/", "telephone": "+919199966935", "email": "romeolane.patna@gmail.com", "priceRange": "₹₹₹ (₹2,000 to ₹2,600 for two)", "servesCuisine": ["Modern Indian", "Continental", "Italian", "Asian", "Middle Eastern", "Café"], "address": {"@type": "PostalAddress", "streetAddress": "1st & 2nd Floor, B-9, SK Puri, Boring Road", "addressLocality": "Patna", "addressRegion": "Bihar", "postalCode": "800001", "addressCountry": "IN"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "12:00", "closes": "23:30"}], "hasMap": "https://www.google.com/maps/search/?api=1&query=Romeo+Lane+Boring+Road+Patna", "acceptsReservations": "https://romeolanepat.github.io/romeolane-cafe/reserve.html", "sameAs": ["https://www.instagram.com/romeolanepatna/", "https://www.facebook.com/p/Romeo-Lane-Patna-61593200070494/"]}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%236B0B0C'/%3E%3Cpath d='M20 46V18h13a9 9 0 0 1 2 17.8L44 46' fill='none' stroke='%23FFF8CA' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Romeo Lane">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="mobile.css">
 </head>
 <body>
 
@@ -109,9 +119,9 @@
     <svg class="d-skyline" id="dSkyline" viewBox="0 0 1200 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
     <div class="d-beams" id="dBeams" aria-hidden="true"></div>
 
-    <div class="d-lamp la" aria-hidden="true"><i class="d-glow"></i><svg viewBox="0 0 120 240"><use href="#lantern"/></svg></div>
-    <div class="d-lamp lb" aria-hidden="true"><i class="d-glow"></i><svg viewBox="0 0 120 240"><use href="#lantern"/></svg></div>
-    <div class="d-lamp lc" aria-hidden="true"><i class="d-glow"></i><svg viewBox="0 0 120 240"><use href="#lantern"/></svg></div>
+    <div class="d-lamp lampA" aria-hidden="true"><i class="d-glow"></i><svg viewBox="0 0 120 240"><use href="#lantern"/></svg></div>
+    <div class="d-lamp lampB" aria-hidden="true"><i class="d-glow"></i><svg viewBox="0 0 120 240"><use href="#lantern"/></svg></div>
+    <div class="d-lamp lampC" aria-hidden="true"><i class="d-glow"></i><svg viewBox="0 0 120 240"><use href="#lantern"/></svg></div>
 
     <svg class="d-ball" id="dBall" viewBox="0 0 110 190" aria-hidden="true">
       <path d="M55 0V92" stroke="#FFF8CA" stroke-width="1.5"/>
@@ -314,6 +324,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script defer src="config.js"></script>
 <script defer src="auth.js"></script>
+<script defer src="menu.js"></script>
 <script defer src="track.js"></script>
 <script defer src="app.js"></script>
 </body>

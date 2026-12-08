@@ -7,6 +7,7 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const sm = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const LITE = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
   const hooks = [];
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   window.RL = { RM, $, $$, clamp, lerp, sm, esc, onScroll: fn => hooks.push(fn) };
@@ -63,7 +64,7 @@
     });
 
     if (!RM) {
-      speeds.forEach(el => {
+      if (!LITE) speeds.forEach(el => {
         const r = el.getBoundingClientRect();
         el.style.transform = `translate3d(0,${((r.top + r.height / 2 - vh / 2) * -parseFloat(el.dataset.speed)).toFixed(1)}px,0)`;
       });

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Private events — Romeo Lane Patna</title>
 <meta name="claude:search" content="Private event enquiry page for a café and lounge. A short form for birthdays, parties and corporate events that sends an enquiry to the venue. Lemon, rosewood and pale blue palette.">
 <meta name="description" content="Plan a birthday, party or corporate event at Romeo Lane Patna. Send an enquiry and the team will get in touch.">
@@ -13,10 +13,20 @@
 <meta property="og:url" content="https://romeolanepat.github.io/romeolane-cafe/private-events.html">
 <meta name="theme-color" content="#FFF8CA">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%236B0B0C'/%3E%3Cpath d='M20 46V18h13a9 9 0 0 1 2 17.8L44 46' fill='none' stroke='%23FFF8CA' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Romeo Lane">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="mobile.css">
 </head>
 <body data-page="private" data-nav="solid">
 <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
@@ -76,6 +86,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script defer src="config.js"></script>
 <script defer src="auth.js"></script>
+<script defer src="menu.js"></script>
 <script defer src="track.js"></script>
 <script defer src="site.js"></script>
 <script defer src="private-events.js"></script>
