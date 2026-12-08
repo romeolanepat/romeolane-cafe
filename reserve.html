@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reserve a table — Romeo Lane Patna</title>
+<meta name="claude:search" content="Table reservation page for a café and lounge. A form to pick date, time slot, number of guests, floor and occasion, with a live reservation slip that updates beside it. Submitting prepares a WhatsApp message to the restaurant. Lemon, rosewood and pale blue palette.">
+<meta name="description" content="Reserve a table at Romeo Lane Patna. Choose a date, time, party size and floor, and send the request on WhatsApp.">
+<meta name="theme-color" content="#FFF8CA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%236B0B0C'/%3E%3Cpath d='M20 46V18h13a9 9 0 0 1 2 17.8L44 46' fill='none' stroke='%23FFF8CA' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="reserve" data-nav="solid">
+<div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="index.html" aria-label="Romeo Lane, home">Romeo Lane</a>
+  <nav aria-label="Primary">
+    <a href="about.html">Story</a>
+    <a href="index.html#menu">Menu</a>
+    <a href="index.html#night">Nights</a>
+    <a href="location.html">Location</a>
+  </nav>
+  <a class="btn btn-solid btn-sm" href="reserve.html" aria-current="page">Reserve</a>
+</header>
+
+<main class="rv">
+  <div class="wrap rv-head">
+    <p class="kicker dark" data-reveal>Reserve</p>
+    <h1 class="big" data-split>Book your table.</h1>
+    <p class="lead" data-reveal>Tell us when and how many. We will send your request to the team on WhatsApp and reply to confirm. Open every day, 12 PM to 11:30 PM.</p>
+  </div>
+
+  <div class="wrap rv-grid">
+    <form class="rv-form" id="form" novalidate>
+      <fieldset class="step" data-reveal>
+        <legend><span>01</span> When</legend>
+        <div class="field">
+          <label for="date">Date</label>
+          <input type="date" id="date" name="date" required>
+          <p class="err" id="errDate" role="alert"></p>
+        </div>
+        <div class="field">
+          <span class="lab" id="timeLab">Time</span>
+          <div class="slots" id="slots" role="radiogroup" aria-labelledby="timeLab"></div>
+          <p class="err" id="errTime" role="alert"></p>
+        </div>
+      </fieldset>
+
+      <fieldset class="step" data-reveal>
+        <legend><span>02</span> Who</legend>
+        <div class="field">
+          <span class="lab" id="guestLab">Guests</span>
+          <div class="stepper" role="group" aria-labelledby="guestLab">
+            <button type="button" id="gMinus" aria-label="Fewer guests">−</button>
+            <output id="gOut" aria-live="polite">2</output>
+            <button type="button" id="gPlus" aria-label="More guests">+</button>
+          </div>
+          <p class="hint" id="gHint">For groups of more than 12, message us on WhatsApp.</p>
+        </div>
+        <div class="field">
+          <span class="lab" id="occLab">Occasion <em>(optional)</em></span>
+          <div class="chips" id="occ" role="radiogroup" aria-labelledby="occLab"></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="step" data-reveal>
+        <legend><span>03</span> Where</legend>
+        <div class="floors-pick" id="floorPick" role="radiogroup" aria-label="Floor preference"></div>
+      </fieldset>
+
+      <fieldset class="step" data-reveal>
+        <legend><span>04</span> You</legend>
+        <div class="field">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" autocomplete="name" required>
+          <p class="err" id="errName" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="+91" required>
+          <p class="err" id="errPhone" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="notes">Anything we should know <em>(optional)</em></label>
+          <textarea id="notes" name="notes" rows="2" placeholder="Allergies, a cake, a quiet corner…"></textarea>
+        </div>
+      </fieldset>
+
+      <div class="submit-row" data-reveal>
+        <button type="submit" class="btn btn-solid">Send request on WhatsApp</button>
+        <p class="hint">This opens WhatsApp with your request ready to send. Your table is confirmed when the team replies.</p>
+      </div>
+    </form>
+
+    <aside class="rv-side">
+      <div class="slip" id="slip" aria-live="polite">
+        <div class="slip-top">
+          <span class="slip-k">Reservation request</span>
+          <span class="slip-brand">Romeo Lane</span>
+        </div>
+        <div class="tear" aria-hidden="true"><i></i><i></i></div>
+        <dl class="slip-body">
+          <div><dt>Date</dt><dd id="sDate">Pick a date</dd></div>
+          <div><dt>Time</dt><dd id="sTime">Pick a time</dd></div>
+          <div><dt>Guests</dt><dd id="sGuests">2</dd></div>
+          <div><dt>Floor</dt><dd id="sFloor">No preference</dd></div>
+          <div><dt>Name</dt><dd id="sName">—</dd></div>
+        </dl>
+        <p class="slip-foot">Boring Road, Patna<br>Open daily 12 PM – 11:30 PM</p>
+        <span class="stamp" id="stamp" aria-hidden="true">Ready to send</span>
+      </div>
+      <p class="side-note">Prefer to talk? Call <a href="tel:+919199966935">+91 91999 66935</a> or write to <a href="mailto:romeolane.patna@gmail.com">romeolane.patna@gmail.com</a>.</p>
+    </aside>
+  </div>
+
+  <!-- shown after submit -->
+  <div class="wrap sent" id="sent" hidden>
+    <p class="kicker dark">Almost there</p>
+    <h2 class="big">Your request is ready.</h2>
+    <p class="lead">Send it on WhatsApp and the team will reply to confirm your table. If WhatsApp did not open, use the button below or copy the message.</p>
+    <pre class="msg" id="msg"></pre>
+    <div class="cta-row">
+      <a class="btn btn-solid" id="waLink" href="#" target="_blank" rel="noopener">Open WhatsApp</a>
+      <button class="btn btn-line" type="button" id="copyBtn">Copy message</button>
+      <button class="btn btn-line" type="button" id="editBtn">Edit request</button>
+    </div>
+    <p class="hint" id="copyNote" role="status"></p>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p class="mark" id="mark" aria-hidden="true">Romeo Lane</p>
+    <div class="foot">
+      <p>Part of the Romeo Lane hospitality family, with houses in Delhi, Goa, Haryana and Mussoorie.</p>
+      <p class="fine"><a href="index.html">Home</a> &nbsp;/&nbsp; <a href="about.html">Story</a> &nbsp;/&nbsp; <a href="reserve.html">Reserve</a> &nbsp;/&nbsp; <a href="location.html">Location</a> &nbsp;/&nbsp; © <span id="yr"></span> Romeo Lane Patna</p>
+    </div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+<script src="reserve.js"></script>
+</body>
+</html>

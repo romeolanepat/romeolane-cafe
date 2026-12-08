@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Location — Romeo Lane Patna</title>
+<meta name="claude:search" content="Location page for a café and lounge on Boring Road in Patna. Scrolling zooms in through country, state, city and road labels until an illustrated street map appears, a route draws along the road and a pin drops on the building. Buttons open Google Maps. Lemon, rosewood and pale blue palette.">
+<meta name="description" content="Find Romeo Lane Patna on Boring Road, near SK Puri Park and opposite Haldiram's. Open daily 12 PM to 11:30 PM.">
+<meta name="theme-color" content="#CDE3E8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%236B0B0C'/%3E%3Cpath d='M20 46V18h13a9 9 0 0 1 2 17.8L44 46' fill='none' stroke='%23FFF8CA' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="location" data-nav="solid">
+<div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="index.html" aria-label="Romeo Lane, home">Romeo Lane</a>
+  <nav aria-label="Primary">
+    <a href="about.html">Story</a>
+    <a href="index.html#menu">Menu</a>
+    <a href="index.html#night">Nights</a>
+    <a href="location.html" aria-current="page">Location</a>
+  </nav>
+  <a class="btn btn-solid btn-sm" href="reserve.html">Reserve</a>
+</header>
+
+<main>
+<!-- the zoom: pinned, scroll-driven -->
+<section class="loc" id="loc">
+  <div class="loc-stage" id="locStage">
+    <div class="loc-grid" aria-hidden="true"></div>
+    <div class="loc-rings" id="rings" aria-hidden="true"></div>
+
+    <svg class="loc-map" id="map" viewBox="-30 -43 1000 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustrated map: Romeo Lane on Boring Road, near SK Puri Park and opposite Haldiram's. Not to scale.">
+      <g id="mapG">
+        <g id="mapBase"></g>
+        <g id="mapLabels" class="map-labels">
+          <text x="730" y="132" class="lab-park" text-anchor="middle">SK Puri Park</text>
+          <text class="lab-road" dy="5"><textPath href="#roadPath" startOffset="64%">BORING ROAD</textPath></text>
+          <text x="540" y="443" class="lab-sm" text-anchor="middle" transform="rotate(-25.6 540 438)">Haldiram's</text>
+          
+        </g>
+        <path id="routePath" d="M-30 624.4L468 385.4L470 340" fill="none" stroke="#6B0B0C" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14"/>
+        <circle cx="-14" cy="616.7" r="9" fill="#6B0B0C"/>
+        <text x="8" y="660" class="lab-sm" fill="#6B0B0C">You</text>
+        <g id="pulse" class="pulse"><circle cx="470" cy="307" r="20"/><circle cx="470" cy="307" r="20"/></g>
+        <g id="pin"><path d="M0 0C-6-20-24-34-24-58A24 24 0 1 1 24-58C24-34 6-20 0 0Z" fill="#6B0B0C" stroke="#FFF8CA" stroke-width="3"/><circle cx="0" cy="-58" r="9" fill="#FFF8CA"/></g>
+      </g>
+    </svg>
+
+    <div class="loc-ui">
+      <p class="kicker dark">Location</p>
+      <h1 class="sr">Find Romeo Lane</h1>
+      <div class="lvs" aria-hidden="true">
+        <div class="lv on"><span>Country</span><b>India</b></div>
+        <div class="lv"><span>State</span><b>Bihar</b></div>
+        <div class="lv"><span>City</span><b>Patna</b></div>
+        <div class="lv"><span>Road</span><b>Boring Road</b></div>
+        <div class="lv"><span>Neighbourhood</span><b>SK Puri</b></div>
+        <div class="lv"><span>You are here</span><b>Romeo Lane</b></div>
+      </div>
+      <p class="zoom" aria-hidden="true">Zoom ×<b id="zoomN">1</b></p>
+    </div>
+
+    <div class="loc-card" id="locCard">
+      <p class="kicker dark">Romeo Lane Patna</p>
+      <address>1st &amp; 2nd Floor, B-9, SK Puri, Boring Road<br>Near SK Puri Park, opposite Haldiram's<br>Sri Krishna Puri, Patna, Bihar 800001</address>
+      <div class="cta-row">
+        <a class="btn btn-solid" data-wipe href="https://www.google.com/maps/search/?api=1&amp;query=Romeo+Lane+Boring+Road+Patna" target="_blank" rel="noopener">Open in Google Maps</a>
+        <a class="btn btn-line" href="#details">More ways to find us</a>
+      </div>
+    </div>
+    <div class="cue loc-cue" id="locCue"><span>Scroll to zoom in</span><i></i></div>
+    <p class="map-note" aria-hidden="true">Illustrative map, not to scale</p>
+  </div>
+</section>
+
+<!-- getting here -->
+<section class="section" id="details">
+  <div class="wrap">
+    <p class="kicker dark" data-reveal>Getting here</p>
+    <h2 class="big" data-split>Three things to look for.</h2>
+    <ol class="steps">
+      <li data-reveal><span>1</span><div><h3>Boring Road</h3><p>Head for Sri Krishna Puri, on Boring Road.</p></div></li>
+      <li data-reveal><span>2</span><div><h3>SK Puri Park, and Haldiram's opposite</h3><p>We are near the park and across the road from Haldiram's.</p></div></li>
+      <li data-reveal><span>3</span><div><h3>The lift, then up</h3><p>Take the lift from the ground floor to the first or second floor.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section plan">
+  <div class="wrap visit-grid">
+    <div>
+      <p class="kicker dark" data-reveal>Plan your visit</p>
+      <h2 class="big" data-split>Open every day, noon to 11:30.</h2>
+      <p class="lead" data-reveal>Average for two is ₹2,000 to ₹2,600. After 10 PM there are live DJ sets, so tables on the first floor get lively.</p>
+      <div class="cta-row" data-reveal>
+        <a class="btn btn-solid" href="reserve.html">Reserve a table</a>
+        <a class="btn btn-line" data-wipe href="https://maps.apple.com/?q=Romeo+Lane+Boring+Road+Patna" target="_blank" rel="noopener">Open in Apple Maps</a>
+      </div>
+    </div>
+    <dl class="info">
+      <div data-reveal><dt>Address</dt><dd id="addr">1st &amp; 2nd Floor, B-9, SK Puri, Boring Road, Sri Krishna Puri, Patna, Bihar 800001</dd></div>
+      <div data-reveal><dt>Hours</dt><dd>Every day, 12:00 PM – 11:30 PM <span class="status" id="status" aria-live="polite"></span></dd></div>
+      <div data-reveal><dt>Call</dt><dd><a href="tel:+919199966935">+91 91999 66935</a></dd></div>
+      <div data-reveal><dt>Write</dt><dd><a href="mailto:romeolane.patna@gmail.com">romeolane.patna@gmail.com</a></dd></div>
+      <div data-reveal><button class="btn btn-line" type="button" id="copyAddr">Copy address</button> <span class="hint" id="copyNote" role="status"></span></div>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p class="mark" id="mark" aria-hidden="true">Romeo Lane</p>
+    <div class="foot">
+      <p>Part of the Romeo Lane hospitality family, with houses in Delhi, Goa, Haryana and Mussoorie.</p>
+      <p class="fine"><a href="index.html">Home</a> &nbsp;/&nbsp; <a href="about.html">Story</a> &nbsp;/&nbsp; <a href="reserve.html">Reserve</a> &nbsp;/&nbsp; <a href="location.html">Location</a> &nbsp;/&nbsp; © <span id="yr"></span> Romeo Lane Patna</p>
+    </div>
+  </div>
+</footer>
+
+<!-- redirect transition -->
+<div class="wipe" id="wipe" aria-hidden="true">
+  <div><svg viewBox="-30 -80 60 90" width="56" aria-hidden="true"><path d="M0 0C-6-20-24-34-24-58A24 24 0 1 1 24-58C24-34 6-20 0 0Z" fill="#FFF8CA"/><circle cx="0" cy="-58" r="9" fill="#6B0B0C"/></svg><p>Taking you to the map…</p></div>
+</div>
+
+<script src="site.js"></script>
+<script src="location.js"></script>
+</body>
+</html>
