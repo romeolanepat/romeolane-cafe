@@ -12,7 +12,7 @@
   const hash = (a, b = 0, c = 0, d = 0) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647 + d * 1274126177) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
 
   /* palette: cream, sage, peach, brick, charcoal */
-  const CHAR = [53, 58, 48], CREAM = [245, 245, 220], GLOW = [255, 206, 165], BRICK = [163, 42, 29];
+  const CREAM = [255, 248, 202], BLUE = [205, 227, 232], GLOW = [255, 226, 140];
 
   /* ================= LANE SCENE ================= */
   const journey = $('#lane'), cv = $('#laneCanvas'), ctx = cv.getContext('2d');
@@ -36,7 +36,7 @@
     hL: 9 + hash(k, 7) * 12, hR: 9 + hash(k, 8) * 12,
     cL: hash(k, 9), cR: hash(k, 10)
   }));
-  const wallCols = [[52, 60, 46], [66, 75, 56], [44, 50, 38]];
+  const wallCols = [[66, 26, 22], [84, 34, 28], [52, 20, 17]];
 
   function render(p, time) {
     const night = sm(.04, .55, p);
@@ -52,15 +52,15 @@
     const fog = z => Math.pow(clamp(z / 115), 1.1);
 
     /* sky */
-    const top = mix([74, 86, 66], [28, 33, 26], night);
-    const mid = mix([150, 148, 112], [66, 74, 56], night);
-    const hor = mix([244, 208, 168], [204, 134, 102], night);
+    const top = mix([70, 20, 18], [22, 9, 7], night);
+    const mid = mix([140, 44, 38], [58, 20, 16], night);
+    const hor = mix([255, 230, 160], [214, 118, 76], night);
     let g = ctx.createLinearGradient(0, 0, 0, y0);
     g.addColorStop(0, rgb(top)); g.addColorStop(.62, rgb(mid)); g.addColorStop(1, rgb(hor));
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, y0 + 2);
 
     if (night > .05) {
-      ctx.fillStyle = rgb(CREAM);
+      ctx.fillStyle = rgb(BLUE);
       for (const s of stars) {
         if (s.y > .88) continue;
         const tw = RM ? 1 : .6 + .4 * Math.sin(time * .0012 + s.t);
@@ -70,12 +70,20 @@
       ctx.globalAlpha = 1;
     }
 
+    if (night > .05) {                                   // pale-blue moon
+      const mx = W * .8 + mxs * -8, my = y0 * .36, mr = Math.min(W, H) * .04;
+      g = ctx.createRadialGradient(mx, my, mr * .6, mx, my, mr * 5);
+      g.addColorStop(0, rgb(BLUE, .35 * night)); g.addColorStop(1, rgb(BLUE, 0));
+      ctx.fillStyle = g; ctx.fillRect(mx - mr * 5, my - mr * 5, mr * 10, mr * 10);
+      ctx.fillStyle = rgb(BLUE, .95 * night); ctx.beginPath(); ctx.arc(mx, my, mr, 0, 6.283); ctx.fill();
+    }
+
     g = ctx.createRadialGradient(cx, y0, 0, cx, y0, W * .7);
     g.addColorStop(0, rgb([255, 214, 160], .55 * (1 - night * .5)));
     g.addColorStop(1, rgb([255, 214, 160], 0));
     ctx.fillStyle = g; ctx.fillRect(0, y0 - H * .5, W, H * .5);
 
-    ctx.fillStyle = rgb(mix(hor, [40, 46, 36], .6));
+    ctx.fillStyle = rgb(mix(hor, [45, 18, 13], .6));
     for (const b of skyline) {
       const bx = (b.x * 1.2 - .1) * W + mxs * -12;
       ctx.fillRect(bx, y0 - b.h * H * .1 - 6, b.w * W, b.h * H * .1 + 6);
@@ -83,7 +91,7 @@
 
     /* ground */
     g = ctx.createLinearGradient(0, y0, 0, H);
-    g.addColorStop(0, rgb(mix(hor, [60, 66, 52], .6))); g.addColorStop(1, rgb([24, 28, 21]));
+    g.addColorStop(0, rgb(mix(hor, [70, 28, 22], .6))); g.addColorStop(1, rgb([26, 10, 8]));
     ctx.fillStyle = g; ctx.fillRect(0, y0, W, H - y0);
 
     const poly = (pts, fill) => {
@@ -94,11 +102,11 @@
     const roadHalf = 3.3, walkHalf = 6.2;
     for (const sd of [-1, 1]) {
       g = ctx.createLinearGradient(0, y0, 0, H);
-      g.addColorStop(0, rgb(mix(hor, [88, 96, 76], .5))); g.addColorStop(1, rgb([52, 58, 44]));
+      g.addColorStop(0, rgb(mix(hor, [100, 44, 36], .5))); g.addColorStop(1, rgb([58, 24, 19]));
       poly([[X(sd * roadHalf, ZFAR), Y(0, ZFAR)], [X(sd * walkHalf, ZFAR), Y(0, ZFAR)], [X(sd * walkHalf, ZN), Y(0, ZN)], [X(sd * roadHalf, ZN), Y(0, ZN)]], g);
     }
     g = ctx.createLinearGradient(0, y0, 0, H);
-    g.addColorStop(0, rgb(mix(hor, [48, 53, 44], .45))); g.addColorStop(.5, rgb([42, 47, 38])); g.addColorStop(1, rgb([26, 30, 22]));
+    g.addColorStop(0, rgb(mix(hor, [56, 24, 19], .45))); g.addColorStop(.5, rgb([44, 19, 15])); g.addColorStop(1, rgb([24, 9, 7]));
     poly([[X(-roadHalf, ZFAR), Y(0, ZFAR)], [X(roadHalf, ZFAR), Y(0, ZFAR)], [X(roadHalf, ZN), Y(0, ZN)], [X(-roadHalf, ZN), Y(0, ZN)]], g);
 
     const d0 = Math.floor(walk / 4) * 4;
@@ -143,18 +151,18 @@
     if (zd > ZN * .5 && zd < ZFAR) {
       const fz = fog(zd);
       const L = X(-walkHalf, zd), R = X(walkHalf, zd), T = Y(15, zd), B = Y(0, zd);
-      ctx.fillStyle = rgb(mix([62, 68, 54], hor, fz * .8)); ctx.fillRect(L, T, R - L, B - T);
+      ctx.fillStyle = rgb(mix([72, 30, 25], hor, fz * .8)); ctx.fillRect(L, T, R - L, B - T);
       for (const row of [[6.4, 9.4], [10.6, 13.4]]) {
         for (const wx of [-4.6, -2.5, 2.5, 4.6]) {
           const wl = X(wx - .7, zd), wr = X(wx + .7, zd), wt = Y(row[1], zd), wb = Y(row[0], zd);
           const gg = ctx.createLinearGradient(0, wt, 0, wb);
-          gg.addColorStop(0, rgb([255, 232, 196], .95 * (1 - fz))); gg.addColorStop(1, rgb([232, 165, 134], .9 * (1 - fz)));
+          gg.addColorStop(0, rgb([255, 246, 190], .95 * (1 - fz))); gg.addColorStop(1, rgb([255, 206, 130], .9 * (1 - fz)));
           ctx.fillStyle = gg;
           ctx.beginPath(); ctx.moveTo(wl, wb); ctx.lineTo(wl, wt + (wr - wl) / 2);
           ctx.arc((wl + wr) / 2, wt + (wr - wl) / 2, (wr - wl) / 2, Math.PI, 0); ctx.lineTo(wr, wb); ctx.closePath(); ctx.fill();
         }
       }
-      ctx.fillStyle = rgb(mix([28, 32, 24], hor, fz), .9);
+      ctx.fillStyle = rgb(mix([30, 12, 9], hor, fz), .9);
       ctx.fillRect(L, Y(6.1, zd), R - L, Math.max(1, .18 / zd * f));
 
       const aw = 1.8, ah = 3.3;
@@ -170,10 +178,10 @@
       ctx.globalCompositeOperation = 'source-over';
       ctx.save(); archPath(); ctx.clip();
       g = ctx.createLinearGradient(0, shoulderY - ry, 0, baseY);
-      g.addColorStop(0, rgb([255, 240, 210])); g.addColorStop(.6, rgb([245, 200, 150])); g.addColorStop(1, rgb([226, 150, 108]));
+      g.addColorStop(0, rgb([255, 250, 215])); g.addColorStop(.6, rgb([255, 228, 150])); g.addColorStop(1, rgb([240, 172, 100]));
       ctx.fillStyle = g; ctx.fillRect(cxA - rx, shoulderY - ry, rx * 2, baseY - shoulderY + ry);
       const leaf = rx * (1 - open);
-      ctx.fillStyle = rgb([140, 36, 26]);                      // brick-red door leaves
+      ctx.fillStyle = rgb([107, 11, 12]);                      // rosewood door leaves
       ctx.fillRect(cxA - rx, shoulderY - ry, leaf, baseY - shoulderY + ry);
       ctx.fillRect(cxA + rx - leaf, shoulderY - ry, leaf, baseY - shoulderY + ry);
       ctx.restore();
@@ -184,8 +192,8 @@
         ctx.save();
         ctx.font = `300 ${fs}px "Fraunces",Georgia,serif`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.shadowColor = rgb([232, 165, 134], .95); ctx.shadowBlur = Math.min(40, fs * .6);
-        ctx.fillStyle = rgb([255, 226, 204], 1 - fz * .6);
+        ctx.shadowColor = rgb([255, 226, 140], .95); ctx.shadowBlur = Math.min(40, fs * .6);
+        ctx.fillStyle = rgb([255, 250, 215], 1 - fz * .6);
         ctx.fillText('Romeo Lane', cxA, Y(4.9, zd) - ry * .2);
         ctx.restore();
       }
@@ -203,7 +211,7 @@
       const px = X(sd * 3.95, Z), pb = Y(0, Z), pt = Y(4.5, Z);
       const hx = X(sd * 3.1, Z), hy = Y(4.7, Z);
       const k1 = f / Z;
-      ctx.strokeStyle = rgb([22, 26, 18], 1 - fog(Z) * .6); ctx.lineWidth = Math.max(1, .1 * k1);
+      ctx.strokeStyle = rgb([20, 8, 6], 1 - fog(Z) * .6); ctx.lineWidth = Math.max(1, .1 * k1);
       ctx.beginPath(); ctx.moveTo(px, pb); ctx.lineTo(px, pt); ctx.quadraticCurveTo(px, hy, hx, hy); ctx.stroke();
       if (lit > .01) {
         const fade = clamp((Z - .7) / 1.6);
@@ -221,11 +229,11 @@
         ctx.fillStyle = g; ctx.fillRect(-2.6 * k1, -2.6 * k1, 5.2 * k1, 5.2 * k1); ctx.restore();
         const R = (1.5 + 3 * lit) * k1;
         g = ctx.createRadialGradient(hx, hy, 0, hx, hy, R);
-        g.addColorStop(0, rgb([255, 242, 220], .95 * lit * fade)); g.addColorStop(.18, rgb(GLOW, .5 * lit * fade)); g.addColorStop(1, rgb(GLOW, 0));
+        g.addColorStop(0, rgb([255, 248, 215], .95 * lit * fade)); g.addColorStop(.18, rgb(GLOW, .5 * lit * fade)); g.addColorStop(1, rgb(GLOW, 0));
         ctx.fillStyle = g; ctx.fillRect(hx - R, hy - R, R * 2, R * 2);
         ctx.globalCompositeOperation = 'source-over';
       }
-      ctx.fillStyle = lit > .3 ? rgb([255, 246, 228]) : rgb([70, 78, 60]);
+      ctx.fillStyle = lit > .3 ? rgb([255, 250, 225]) : rgb([96, 52, 44]);
       ctx.beginPath(); ctx.arc(hx, hy, Math.max(1, .22 * k1), 0, 6.283); ctx.fill();
     }
 
@@ -239,7 +247,7 @@
       const fx = W / 2, fy = Y(1.8, Math.max(zd, 1));
       const R = lerp(0, Math.hypot(W, H), flood);
       g = ctx.createRadialGradient(fx, fy, 0, fx, fy, R);
-      g.addColorStop(0, rgb(CREAM, Math.min(1, flood * 1.4))); g.addColorStop(.7, rgb([250, 222, 188], flood)); g.addColorStop(1, rgb([240, 190, 150], 0));
+      g.addColorStop(0, rgb(CREAM, Math.min(1, flood * 1.4))); g.addColorStop(.7, rgb([255, 240, 180], flood)); g.addColorStop(1, rgb([255, 215, 140], 0));
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     }
 
@@ -250,14 +258,14 @@
     if (done > 0) { ctx.fillStyle = rgb(CREAM, done); ctx.fillRect(0, 0, W, H); }
 
     g = ctx.createRadialGradient(W / 2, H * .5, Math.min(W, H) * .45, W / 2, H * .5, Math.hypot(W, H) * .62);
-    g.addColorStop(0, 'rgba(20,24,16,0)'); g.addColorStop(1, `rgba(20,24,16,${.42 * (1 - flood)})`);
+    g.addColorStop(0, 'rgba(20,8,6,0)'); g.addColorStop(1, `rgba(20,8,6,${.42 * (1 - flood)})`);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
 
   /* ---- two figures walking away, holding hands ---- */
   function couple(ph, x, feetY, h, alpha, night) {
     const u = h / 100;
-    const COAT = '#2E3328', TROUSER = '#24281E', DRESS = '#A32A1D', SKIN = '#D9A27F', HAIR = '#2A1B15', HAIR2 = '#3A241B';
+    const COAT = '#BFD9E0', TROUSER = '#5A1A17', DRESS = '#FFF3A8', SKIN = '#D9A27F', HAIR = '#1F0B08', HAIR2 = '#2D120D';
     const set = c => { ctx.fillStyle = c; ctx.strokeStyle = c; };
     const drawAll = (reflect) => {
       ctx.save();
@@ -331,7 +339,7 @@
     };
     ctx.save(); drawAll(true); ctx.restore();
     ctx.save(); drawAll(false); ctx.restore();
-    ctx.save(); ctx.globalAlpha = alpha * .5; ctx.fillStyle = 'rgba(10,12,8,.8)';
+    ctx.save(); ctx.globalAlpha = alpha * .5; ctx.fillStyle = 'rgba(12,4,3,.8)';
     ctx.beginPath(); ctx.ellipse(x, feetY + 2, 38 * u, 5 * u, 0, 0, 6.283); ctx.fill(); ctx.restore();
   }
 
@@ -431,13 +439,82 @@
   }), { rootMargin: '-42% 0px -42% 0px' });
   floors.forEach(c => fio.observe(c));
 
-  // horizontal day strip
-  const day = $('#day'), track = $('#track'), dayBar = $('#dayBar');
-  let dayDist = 0;
-  function sizeDay() {
-    if (RM) { day.style.height = ''; return; }
-    dayDist = Math.max(0, track.scrollWidth - innerWidth);
-    day.style.height = (dayDist + innerHeight) + 'px';
+  // ---- A day at Romeo Lane: one pinned scene, driven by the hour ----
+  const day = $('#day'), dStage = $('#dayStage');
+  const dSun = $('#dSun'), dMoon = $('#dMoon'), dStars = $('#dStars'), dBeams = $('#dBeams'), dBall = $('#dBall');
+  const gDay = $('#gDay'), gEve = $('#gEve'), gDj = $('#gDj');
+  const dClock = $('#dClock'), dAmpm = $('#dAmpm');
+  const dCaps = $$('.d-cap'), dTicks = $$('.d-ticks li'), dGlows = $$('.d-glow');
+  for (let i = 0; i < 70; i++) {
+    const st = document.createElement('i');
+    st.style.left = (hash(i, 31) * 100).toFixed(1) + '%'; st.style.top = (hash(i, 32) * 100).toFixed(1) + '%';
+    st.style.animationDelay = (-hash(i, 33) * 3).toFixed(2) + 's';
+    if (hash(i, 34) > .8) st.style.width = st.style.height = '3px';
+    dStars.appendChild(st);
+  }
+  (function skyline() {                                   // little street skyline with windows that light at night
+    const svg = $('#dSkyline'); let x = -10, html = '', wins = '', k = 0;
+    while (x < 1210) {
+      const w = 46 + hash(k, 41) * 60, h = 50 + hash(k, 42) * 100, y = 170 - h;
+      html += `<rect class="b" x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}"/>`;
+      for (let r = 0; r < Math.floor(h / 22); r++) for (let c = 0; c < Math.floor(w / 18); c++)
+        if (hash(k, r, c, 43) > .55) wins += `<rect class="win" x="${(x + 8 + c * 18).toFixed(0)}" y="${(y + 10 + r * 22).toFixed(0)}" width="7" height="10"/>`;
+      x += w + 4 + hash(k, 44) * 10; k++;
+    }
+    svg.innerHTML = html + wins;
+  })();
+  const skyWins = $$('#dSkyline .win');
+  const STOPS = [
+    [12, [205, 227, 232], [255, 248, 202]],
+    [15, [255, 243, 180], [255, 214, 150]],
+    [18.5, [107, 11, 12], [255, 170, 110]],
+    [21, [45, 18, 13], [120, 30, 24]],
+    [23.5, [26, 10, 8], [45, 18, 13]]
+  ];
+  const T_AT = [[0, 12], [.2, 14], [.4, 17], [.6, 22], [.8, 23], [1, 23.5]];   // scroll share -> hour
+  function hourAt(p) {
+    for (let i = 1; i < T_AT.length; i++) if (p <= T_AT[i][0]) return lerp(T_AT[i - 1][1], T_AT[i][1], (p - T_AT[i - 1][0]) / (T_AT[i][0] - T_AT[i - 1][0]));
+    return 23.5;
+  }
+  function skyAt(t) {
+    for (let i = 1; i < STOPS.length; i++) if (t <= STOPS[i][0]) {
+      const k = (t - STOPS[i - 1][0]) / (STOPS[i][0] - STOPS[i - 1][0]);
+      return [mix(STOPS[i - 1][1], STOPS[i][1], k), mix(STOPS[i - 1][2], STOPS[i][2], k)];
+    }
+    return [STOPS[4][1], STOPS[4][2]];
+  }
+  let lastCap = -1;
+  function paintDay(p) {
+    const t = hourAt(p), [top, bot] = skyAt(t);
+    const fg = mix([45, 18, 13], [255, 248, 202], sm(16.6, 17.8, t));
+    dStage.style.setProperty('--d-top', rgb(top)); dStage.style.setProperty('--d-bot', rgb(bot));
+    dStage.style.setProperty('--d-fg', rgb(fg));
+    dStage.style.setProperty('--d-line', rgb(mix(bot, [45, 18, 13], .5 + .35 * sm(17, 21, t))));
+    const night = sm(18, 21, t);
+    // sun and moon travel their arcs
+    const vw = dStage.clientWidth, vh = dStage.clientHeight;
+    const us = clamp((t - 12) / 7.6);
+    const sx = lerp(.34, .96, us) * vw, sy = (.6 - Math.sin(Math.PI * us) * .42) * vh;
+    dSun.style.transform = `translate3d(${sx}px,${sy}px,0)`;
+    dSun.style.opacity = String(1 - sm(18.6, 19.6, t));
+    dSun.style.filter = `hue-rotate(${(-sm(15, 19, t) * 22).toFixed(1)}deg) saturate(${(1 + sm(16, 19, t) * .5).toFixed(2)})`;
+    const um = clamp((t - 19.2) / 4.3);
+    dMoon.style.transform = `translate3d(${lerp(.4, .84, um) * vw}px,${(.5 - Math.sin(Math.PI * um) * .3) * vh}px,0)`;
+    dMoon.style.opacity = String(sm(19.4, 20.6, t));
+    dStars.style.opacity = String(night * .9);
+    skyWins.forEach(w => { w.style.opacity = String(night * .85 * (.6 + .4 * (parseInt(w.getAttribute('x')) % 3) / 2)); });
+    dGlows.forEach(g => g.style.opacity = String(sm(17, 19.5, t)));
+    // what is on the table
+    const vDay = 1 - sm(16, 17.2, t), vEve = sm(16.6, 17.8, t) * (1 - sm(21, 22, t)), vDj = sm(21.7, 22.5, t);
+    [[gDay, vDay], [gEve, vEve], [gDj, vDj]].forEach(([g, v]) => { g.style.opacity = v.toFixed(3); g.style.transform = `translateY(${((1 - v) * 38).toFixed(1)}px)`; });
+    dBall.style.opacity = vDj.toFixed(3);
+    dBeams.style.opacity = (vDj * .85 * (1 - sm(23.2, 23.5, t) * .8)).toFixed(3);
+    // clock
+    const hh = Math.floor(t), mm = Math.floor((t - hh) * 60);
+    dClock.textContent = `${hh % 12 || 12}:${String(mm).padStart(2, '0')}`;
+    dAmpm.textContent = hh >= 12 ? 'PM' : 'AM';
+    const ci = Math.min(4, Math.floor(p * 5));
+    if (ci !== lastCap) { dCaps.forEach((c, i) => c.classList.toggle('on', i === ci)); dTicks.forEach((c, i) => c.classList.toggle('on', i === ci)); lastCap = ci; }
   }
 
   const bar = $('#progressBar'), night = $('#night'), nightBg = $('#nightBg');
@@ -464,11 +541,9 @@
     scrubWords.forEach((w, i) => { w.style.opacity = RM ? 1 : (.16 + .84 * clamp((sp * 1.15 - i / n) / .12)).toFixed(3); });
 
     if (!RM) {
-      // horizontal day
+      // the day scene
       const dr = day.getBoundingClientRect();
-      const dp = clamp(-dr.top / Math.max(1, day.offsetHeight - vh));
-      track.style.transform = `translate3d(${-dp * dayDist}px,0,0)`;
-      dayBar.style.transform = `scaleX(${dp})`;
+      if (dr.bottom > -50 && dr.top < vh + 50) paintDay(clamp(-dr.top / Math.max(1, day.offsetHeight - vh)));
 
       // night: circle opens from the lantern-lit centre, text bands drift
       const nr = night.getBoundingClientRect();
@@ -493,12 +568,12 @@
   }
   const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
   window.addEventListener('scroll', queue, { passive: true });
-  window.addEventListener('resize', () => { resize(); sizeDay(); readProgress(); queue(); });
+  window.addEventListener('resize', () => { resize(); readProgress(); queue(); });
 
-  resize(); sizeDay(); readProgress(); cur = target; onScroll();
+  resize(); readProgress(); cur = target; onScroll();
   requestAnimationFrame(loop);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { sizeDay(); render(cur, 0); onScroll(); });
-  window.addEventListener('load', () => { sizeDay(); onScroll(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { render(cur, 0); onScroll(); });
+  window.addEventListener('load', onScroll);
 
   /* open / closed (IST) */
   (function () {
