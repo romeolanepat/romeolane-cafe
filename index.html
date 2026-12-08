@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-type="place">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Romeo Lane Patna — Café, Lounge &amp; Fine Dining on Boring Road</title>
+<meta name="description" content="Romeo Lane Patna: a multi-level café, lounge and fine-dining house on Boring Road. Global and Indian plates, specialty coffee, handcrafted mocktails and DJ nights. Open daily 12 PM – 11:30 PM.">
+<meta name="theme-color" content="#2D1E17">
+<meta property="og:title" content="Romeo Lane Patna">
+<meta property="og:description" content="Café by day, lounge by night. Boring Road, Patna.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232D1E17'/%3E%3Cpath d='M20 46V18h13a9 9 0 0 1 2 17.8L44 46' fill='none' stroke='%23F2E4D6' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="ambient" aria-hidden="true">
+  <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
+</div>
+<div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+<header class="nav glass" id="nav">
+  <a class="brand" href="#lane" aria-label="Romeo Lane, back to top">Romeo <em>Lane</em></a>
+  <nav aria-label="Primary">
+    <a href="#welcome">Welcome</a>
+    <a href="#floors">Floors</a>
+    <a href="#menu">Menu</a>
+    <a href="#night">Nights</a>
+    <a href="#visit">Visit</a>
+  </nav>
+  <a class="btn btn-solid btn-sm" href="#visit">Reserve</a>
+</header>
+
+<main>
+
+<!-- THE LANE: pinned, scroll-driven walk down the street to the door -->
+<section class="journey" id="lane" aria-label="A couple walks down the lane to Romeo Lane">
+  <div class="stage">
+    <canvas id="laneCanvas" aria-hidden="true"></canvas>
+
+    <div class="hero" id="hero">
+      <p class="eyebrow">Café · Lounge · Fine Dining</p>
+      <h1>Romeo <em>Lane</em></h1>
+      <p class="hero-sub">Boring Road, Patna. Open daily, 12 PM to 11:30 PM.</p>
+    </div>
+
+    <article class="chapter glass dark left" data-in=".10" data-out=".31">
+      <p class="eyebrow">Dusk · Boring Road</p>
+      <h2>Two people, <em>one lane.</em></h2>
+      <p>Every good evening in Patna starts with somewhere worth walking to.</p>
+    </article>
+    <article class="chapter glass dark right" data-in=".35" data-out=".55">
+      <p class="eyebrow">Lights on</p>
+      <h2>Warm earth, <em>softer light.</em></h2>
+      <p>Decorative ceilings, plush seating and mood lighting. It is all waiting at the end of the lane.</p>
+    </article>
+    <article class="chapter glass dark left" data-in=".59" data-out=".79">
+      <p class="eyebrow">Almost there</p>
+      <h2>Take the lift. <em>Or the stairs.</em></h2>
+      <p>Two floors above Boring Road: long lunches and the DJ station on the first, the balcony on the second.</p>
+    </article>
+    <article class="chapter glass dark center" data-in=".81" data-out=".93">
+      <p class="eyebrow">Romeo Lane</p>
+      <h2>Step <em>inside.</em></h2>
+    </article>
+
+    <div class="cue" id="cue"><span>Scroll to walk the lane</span><i></i></div>
+  </div>
+</section>
+
+<!-- WELCOME -->
+<section class="section welcome" id="welcome">
+  <div class="wrap">
+    <p class="eyebrow" data-reveal>Welcome to Romeo Lane</p>
+    <h2 class="big" data-reveal>A metropolitan lounge, <em>on a Patna lane.</em></h2>
+    <p class="lead" data-reveal>Lunch here is slow and sunlit. After ten, the music comes up and the room changes. Same address, same table, a different evening. Global and Indian plates, specialty coffee and mocktails made by hand.</p>
+
+    <ul class="stats" data-stagger>
+      <li class="glass" data-reveal><b>12 PM<small>to 11:30 PM</small></b><span>Open every day</span></li>
+      <li class="glass" data-reveal><b>2<small>floors</small></b><span>Lift from the street</span></li>
+      <li class="glass" data-reveal><b>10 PM<small>onwards</small></b><span>Live DJ sets</span></li>
+      <li class="glass" data-reveal><b>₹2,000<small>to ₹2,600</small></b><span>Average for two</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- FLOORS -->
+<section class="section floors" id="floors">
+  <div class="wrap floors-grid">
+    <div class="tower-wrap" data-reveal>
+      <svg class="tower" id="tower" viewBox="0 0 240 320" role="img" aria-label="Cross-section of the building: ground-floor lift lobby, first floor lounge, second floor balcony">
+        <defs>
+          <linearGradient id="slabGlow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#F2E4D6" stop-opacity=".95"/>
+            <stop offset="1" stop-color="#E8C79A" stop-opacity=".75"/>
+          </linearGradient>
+        </defs>
+        <rect class="roofline" x="14" y="10" width="212" height="6" rx="3"/>
+        <g class="slab" data-f="2"><rect x="22" y="22" width="196" height="84" rx="12"/>
+          <g class="win"><rect x="44" y="44" width="26" height="40" rx="13"/><rect x="88" y="44" width="26" height="40" rx="13"/><rect x="132" y="44" width="26" height="40" rx="13"/><rect x="176" y="44" width="26" height="40" rx="13"/></g>
+          <path class="rail" d="M22 98h196"/></g>
+        <g class="slab" data-f="1"><rect x="22" y="114" width="196" height="84" rx="12"/>
+          <g class="win"><rect x="44" y="136" width="26" height="40" rx="6"/><rect x="88" y="136" width="26" height="40" rx="6"/><rect x="132" y="136" width="26" height="40" rx="6"/><rect x="176" y="136" width="26" height="40" rx="6"/></g></g>
+        <g class="slab" data-f="0"><rect x="22" y="206" width="196" height="84" rx="12"/>
+          <path class="door" d="M104 290v-44a16 16 0 0 1 32 0v44z"/></g>
+        <path class="street" d="M0 300h240"/>
+        <text x="120" y="314" text-anchor="middle" class="tlabel">Boring Road</text>
+      </svg>
+    </div>
+
+    <div class="floor-cards">
+      <article class="glass floor-card" data-reveal data-floor="2">
+        <p class="eyebrow">Second floor</p>
+        <h3>Balcony, <em>quieter corners.</em></h3>
+        <p>Balcony views over the street, decorative ceilings and plush seating under mood lighting. The floor for a long dinner and a second round.</p>
+      </article>
+      <article class="glass floor-card" data-reveal data-floor="1">
+        <p class="eyebrow">First floor</p>
+        <h3>Lunch, lounge <em>and the dance floor.</em></h3>
+        <p>An easy, aesthetic daytime room that hands over to the DJ station and the small dance floor once the clock passes ten.</p>
+      </article>
+      <article class="glass floor-card" data-reveal data-floor="0">
+        <p class="eyebrow">Ground</p>
+        <h3>Lift <em>from the street.</em></h3>
+        <p>Step off Boring Road, near SK Puri Park and opposite Haldiram's, and the lift takes you up to your floor.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="section menu" id="menu">
+  <div class="wrap">
+    <p class="eyebrow" data-reveal>From the kitchen</p>
+    <h2 class="big" data-reveal>Modern Indian, Continental, Italian, <em>Asian, Middle Eastern.</em></h2>
+    <p class="lead" data-reveal>Highlights from the menu. Ask your server for today's full list and the chef's specials.</p>
+
+    <div class="menu-shell glass" data-reveal>
+      <div class="tabs" role="tablist" aria-label="Menu sections" id="tabs"></div>
+      <div class="tab-panel" id="panel" role="tabpanel" tabindex="0"></div>
+      <p class="legend" id="legend"><span class="dot veg"></span> Vegetarian <span class="dot nonveg"></span> Non-vegetarian</p>
+    </div>
+  </div>
+</section>
+
+<!-- NIGHTS -->
+<section class="section night" id="night">
+  <div class="marquee" aria-hidden="true">
+    <div class="row" id="rowA"><span>DJ nights</span><span>Mocktails</span><span>Late dinners</span><span>Dance floor</span><span>DJ nights</span><span>Mocktails</span><span>Late dinners</span><span>Dance floor</span></div>
+    <div class="row alt" id="rowB"><span>Romeo Delight</span><span>Small plates</span><span>Balcony</span><span>After ten</span><span>Romeo Delight</span><span>Small plates</span><span>Balcony</span><span>After ten</span></div>
+  </div>
+  <div class="wrap night-card-wrap">
+    <article class="glass night-card" data-reveal>
+      <p class="eyebrow">After 10 PM</p>
+      <h2 class="big sm">The lounge <em>turns up.</em></h2>
+      <p>Live DJ sets, the small dance floor on the first floor and handcrafted mocktails in your hand. We are open until 11:30 PM, every night of the week.</p>
+    </article>
+  </div>
+</section>
+
+<!-- VISIT -->
+<section class="section visit" id="visit">
+  <div class="wrap visit-grid">
+    <div>
+      <p class="eyebrow" data-reveal>Find us · Reserve</p>
+      <h2 class="big" data-reveal>Your table is <em>on the lane.</em></h2>
+      <p class="lead" data-reveal>Message us on WhatsApp with the date, time and number of guests, and we will hold a table.</p>
+      <div class="cta-row" data-reveal>
+        <a class="btn btn-solid" href="https://wa.me/919199966935?text=Hi%20Romeo%20Lane%20Patna%2C%20I%27d%20like%20to%20reserve%20a%20table." target="_blank" rel="noopener">Reserve on WhatsApp</a>
+        <a class="btn btn-ghost" href="tel:+919199966935">Call +91 91999 66935</a>
+      </div>
+    </div>
+
+    <div class="glass info" data-reveal>
+      <dl>
+        <div><dt>Address</dt><dd>1st &amp; 2nd Floor, B-9, SK Puri, Boring Road<br>Near SK Puri Park, opposite Haldiram's<br>Sri Krishna Puri, Patna, Bihar 800001</dd></div>
+        <div><dt>Hours</dt><dd>Every day, 12:00 PM – 11:30 PM <span class="status" id="status" aria-live="polite"></span></dd></div>
+        <div><dt>Write to us</dt><dd><a href="mailto:romeolane.patna@gmail.com">romeolane.patna@gmail.com</a></dd></div>
+        <div><dt>Follow</dt><dd><a href="https://www.instagram.com/romeolanepatna/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.facebook.com/p/Romeo-Lane-Patna-61593200070494/" target="_blank" rel="noopener">Facebook</a></dd></div>
+      </dl>
+      <a class="btn btn-ghost wide" href="https://www.google.com/maps/search/?api=1&amp;query=Romeo+Lane+Boring+Road+Patna" target="_blank" rel="noopener">Get directions</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap foot">
+    <a class="brand" href="#lane">Romeo <em>Lane</em></a>
+    <p>Part of the Romeo Lane hospitality family, with houses in Delhi, Goa, Haryana and Mussoorie.</p>
+    <p class="fine">© <span id="yr"></span> Romeo Lane Patna</p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
