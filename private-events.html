@@ -46,6 +46,7 @@
         <legend><span>01</span> The event</legend>
         <div class="field"><span class="lab" id="typeLab">What are you planning?</span><div class="chips" id="types" role="radiogroup" aria-labelledby="typeLab"></div><p class="err" id="errType" role="alert"></p></div>
         <div class="field"><label for="guests">Number of guests</label><input id="guests" type="number" min="1" max="500" inputmode="numeric" required><p class="err" id="errGuests" role="alert"></p></div>
+        <div class="field"><label for="budget">Budget <em>(optional)</em></label><select id="budget"><option value="">Not sure yet</option><option>Under ₹25,000</option><option>₹25,000 to ₹50,000</option><option>₹50,000 to ₹1,00,000</option><option>₹1,00,000 to ₹2,50,000</option><option>Above ₹2,50,000</option></select></div>
         <div class="field"><label for="edate">Preferred date <em>(optional)</em></label><input id="edate" type="date"></div>
         <div class="field"><label for="msg">Tell us more <em>(optional)</em></label><textarea id="msg" rows="3" placeholder="Occasion, timing, decor, food and drink ideas…"></textarea></div>
       </fieldset>
@@ -75,6 +76,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script defer src="config.js"></script>
 <script defer src="auth.js"></script>
+<script defer src="track.js"></script>
 <script defer src="site.js"></script>
 <script defer src="private-events.js"></script>
 </body>

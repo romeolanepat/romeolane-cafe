@@ -4,7 +4,8 @@
   const { $, $$ } = window.RL;
   const A = window.RLauth, C = window.RL_CONFIG;
   const state = { date: '', time: '', guests: 2, occasion: '', floor: 'No preference' };
-  const full = new Set();                 // dates that are fully booked
+  const full = new Set(), closed = new Set(), fullSlots = new Map();   // fully booked days, blackout days, full slots per day
+  let eventId = null, eventTitle = '';
   const istToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const addDays = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
   const dateEl = $('#date');
@@ -37,7 +38,14 @@
     const today = dateEl.value === istToday();
     const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
     const nowM = now.getHours() * 60 + now.getMinutes();
-    $$('.chip', slots).forEach(c => { const [h, m] = to24(c.dataset.v).split(':').map(Number); c.disabled = today && h * 60 + m <= nowM; if (c.disabled && state.time === c.dataset.v) { state.time = ''; c.setAttribute('aria-checked', 'false'); } });
+    const fs = fullSlots.get(dateEl.value) || new Set();
+    $$('.chip', slots).forEach(c => {
+      const t = to24(c.dataset.v), [h, m] = t.split(':').map(Number);
+      const isFull = fs.has(t);
+      c.classList.toggle('is-full', isFull); c.title = isFull ? 'Fully booked' : '';
+      c.disabled = (today && h * 60 + m <= nowM) || isFull || closed.has(dateEl.value) || full.has(dateEl.value);
+      if (c.disabled && state.time === c.dataset.v) { state.time = ''; c.setAttribute('aria-checked', 'false'); }
+    });
   }
 
   const occ = $('#occ');
@@ -66,7 +74,8 @@
     const name = $('#name').value.trim();
     const rows = { sDate: niceDate(state.date) || 'Pick a date', sTime: state.time || 'Pick a time', sGuests: `${state.guests} ${state.guests === 1 ? 'guest' : 'guests'}`, sFloor: state.floor, sName: name || '—' };
     Object.entries(rows).forEach(([id, v]) => { const el = $('#' + id); if (prev[id] !== v) { el.textContent = v; bump(el); prev[id] = v; } });
-    $('#stamp').classList.toggle('on', !!(state.date && state.time && name && $('#phone').value.trim() && !full.has(state.date)));
+    $('#stamp').classList.toggle('on', !!(state.date && state.time && name && $('#phone').value.trim() && !full.has(state.date) && !closed.has(state.date)));
+    $('#sEventRow').hidden = !eventTitle; $('#sEvent').textContent = eventTitle;
   }
   function err(id, msg) { const el = $('#' + id); if (el) el.textContent = msg; }
 
@@ -75,15 +84,18 @@
     if (!A.sb) return;
     const t = istToday();
     const { data } = await A.sb.rpc('booking_availability', { p_from: t, p_to: addDays(t, 90) });
-    (data || []).forEach(r => { if (r.is_full) full.add(r.day); });
+    (data || []).forEach(r => { if (r.is_full) full.add(r.day); if (r.is_closed) closed.add(r.day); if (r.full_slots && r.full_slots.length) fullSlots.set(r.day, new Set(r.full_slots)); });
     checkFull();
   }
-  function nextOpen(from) { for (let i = 1; i <= 90; i++) { const d = addDays(from, i); if (d <= dateEl.max && !full.has(d)) return d; } return ''; }
+  function nextOpen(from) { for (let i = 1; i <= 90; i++) { const d = addDays(from, i); if (d <= dateEl.max && !full.has(d) && !closed.has(d)) return d; } return ''; }
   function checkFull() {
-    if (dateEl.value && full.has(dateEl.value)) { const n = nextOpen(dateEl.value); err('errDate', 'That day is fully booked.' + (n ? ` The next day with space is ${niceDate(n)}.` : '')); } else if ($('#errDate').textContent.includes('fully booked')) err('errDate', '');
-    paint();
+    const v = dateEl.value, n = v ? nextOpen(v) : '';
+    if (v && closed.has(v)) err('errDate', 'We are not taking bookings on that date.' + (n ? ` The next open day is ${niceDate(n)}.` : ''));
+    else if (v && full.has(v)) err('errDate', 'That day is fully booked.' + (n ? ` The next day with space is ${niceDate(n)}.` : ''));
+    else if (/fully booked|not taking bookings/.test($('#errDate').textContent)) err('errDate', '');
+    syncSlots(); paint();
   }
-  dateEl.addEventListener('input', () => { err('errDate', ''); syncSlots(); checkFull(); });
+  dateEl.addEventListener('input', () => { err('errDate', ''); checkFull(); });
 
   /* prefill for signed-in guests */
   (async () => {
@@ -103,15 +115,16 @@
     const fail = (id, msg, el) => { err(id, msg); ok = false; if (!first) first = el; };
     if (!dateEl.value) fail('errDate', 'Choose a date.', dateEl);
     else if (dateEl.value < dateEl.min || dateEl.value > dateEl.max) fail('errDate', 'Choose a date within the next 90 days.', dateEl);
+    else if (closed.has(dateEl.value)) fail('errDate', 'We are not taking bookings on that date. Please choose another date.', dateEl);
     else if (full.has(dateEl.value)) fail('errDate', 'That day is fully booked. Please choose another date.', dateEl);
     if (!state.time) fail('errTime', 'Choose a time.', $('.chip:not(:disabled)', slots));
     if (!$('#name').value.trim()) fail('errName', 'Add your name.', $('#name'));
     if ($('#phone').value.replace(/\D/g, '').length < 10) fail('errPhone', 'Add a phone number we can reach, at least 10 digits.', $('#phone'));
-    const em = $('#email').value.trim(); if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) fail('errEmail', 'That email does not look right.', $('#email'));
+    const em = $('#email').value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) fail('errEmail', 'Add a valid email so we can send your confirmation.', $('#email'));
     if (first) first.focus();
     return ok;
   }
-  const summary = () => [`Name: ${$('#name').value.trim()}`, `Date: ${niceDate(state.date)}`, `Time: ${state.time}`, `Guests: ${state.guests}`, `Floor: ${state.floor}`, state.occasion && `Occasion: ${state.occasion}`].filter(Boolean).join('\n');
+  const summary = () => [eventTitle && `Event: ${eventTitle}`, `Name: ${$('#name').value.trim()}`, `Date: ${niceDate(state.date)}`, `Time: ${state.time}`, `Guests: ${state.guests}`, `Floor: ${state.floor}`, state.occasion && `Occasion: ${state.occasion}`].filter(Boolean).join('\n');
   const sent = $('#sent'), grid = $('.rv-grid');
 
   $('#form').addEventListener('submit', async e => {
@@ -119,11 +132,12 @@
     if (!validate()) return;
     if (!A.sb) { err('errForm', 'Booking is unavailable right now. Please message us on WhatsApp instead.'); return; }
     const btn = $('#submitBtn'); btn.disabled = true; btn.textContent = 'Sending…';
-    const { error } = await A.sb.rpc('create_booking', { p_name: $('#name').value, p_phone: $('#phone').value, p_email: $('#email').value.trim() || null, p_date: state.date, p_time: to24(state.time), p_party: state.guests, p_floor: state.floor, p_occasion: state.occasion || null, p_notes: $('#notes').value || null });
+    const { error } = await A.sb.rpc('create_booking', { p_name: $('#name').value, p_phone: $('#phone').value, p_email: $('#email').value.trim() || null, p_date: state.date, p_time: to24(state.time), p_party: state.guests, p_floor: state.floor, p_occasion: state.occasion || null, p_notes: $('#notes').value || null, p_event: eventId });
     btn.disabled = false; btn.textContent = 'Request this table';
     if (error) {
-      if (/full for this day/i.test(error.message)) { full.add(state.date); checkFull(); err('errForm', 'Sorry, that day just filled up. Please choose another date.'); }
-      else if (/passed|within|between|valid|name|over 12|already/i.test(error.message)) err('errForm', error.message);
+      if (/full for this day|not enough space/i.test(error.message)) { full.add(state.date); checkFull(); err('errForm', error.message); }
+      else if (/time is full/i.test(error.message)) { const set = fullSlots.get(state.date) || new Set(); set.add(to24(state.time)); fullSlots.set(state.date, set); state.time = ''; $$('.chip', slots).forEach(c => c.setAttribute('aria-checked', 'false')); syncSlots(); paint(); err('errForm', error.message); }
+      else if (/not taking bookings|passed|within|between|valid|name|over 12|already/i.test(error.message)) err('errForm', error.message);
       else err('errForm', 'We could not save your request. Please try again, or message us on WhatsApp.');
       return;
     }
@@ -133,6 +147,20 @@
     grid.hidden = true; sent.hidden = false; sent.scrollIntoView({ block: 'start' });
   });
   $('#againBtn').addEventListener('click', () => { sent.hidden = true; grid.hidden = false; window.scrollTo({ top: 0 }); });
+
+  /* "Book this night" deep link: reserve.html?event=<id> */
+  (async () => {
+    const q = new URLSearchParams(location.search), id = q.get('event');
+    if (!id || !/^[0-9a-f-]{36}$/i.test(id) || !A.sb) return;
+    const { data } = await A.sb.from('events').select('id,title,starts_at').eq('id', id).eq('published', true).maybeSingle();
+    if (!data) return;
+    eventId = data.id; eventTitle = data.title;
+    if (data.starts_at && !dateEl.value) {
+      const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date(data.starts_at));
+      if (d >= dateEl.min && d <= dateEl.max) { dateEl.value = d; checkFull(); }
+    }
+    paint();
+  })();
 
   setGuests(2); syncSlots(); loadAvailability();
 })();

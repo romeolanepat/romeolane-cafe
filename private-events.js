@@ -30,7 +30,7 @@
     if (bad) { bad.focus(); return; }
     if (!A.sb) { $('#errForm').textContent = 'The form is unavailable right now. Please call us.'; return; }
     const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
-    const { error } = await A.sb.rpc('create_enquiry', { p_name: $('#peName').value, p_phone: $('#pePhone').value, p_email: em || null, p_type: type, p_guests: g, p_date: $('#edate').value || null, p_message: $('#msg').value || null });
+    const { error } = await A.sb.rpc('create_enquiry', { p_name: $('#peName').value, p_phone: $('#pePhone').value, p_email: em || null, p_type: type, p_guests: g, p_date: $('#edate').value || null, p_message: $('#msg').value || null, p_budget: $('#budget').value || null });
     btn.disabled = false;
     if (error) { $('#errForm').textContent = /already have/i.test(error.message) ? error.message : 'Could not send your enquiry. Please try again or call us.'; return; }
     $('.pe-grid').hidden = true; $('#peSent').hidden = false; scrollTo({ top: 0 });

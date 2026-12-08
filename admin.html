@@ -41,15 +41,27 @@
     <div id="app" hidden>
       <div class="ad-head"><div><p class="kicker dark">Owner dashboard</p><h1 class="ad-title">Romeo Lane</h1></div><button class="btn btn-line btn-sm" id="out" type="button">Sign out</button></div>
       <div class="tabs2 ad-tabs" role="tablist" aria-label="Dashboard sections" id="adTabs">
-        <button role="tab" data-t="bookings" aria-selected="true">Bookings</button>
-        <button role="tab" data-t="cap" aria-selected="false">Daily cap</button>
+        <button role="tab" data-t="overview" aria-selected="true">Overview</button>
+        <button role="tab" data-t="bookings" aria-selected="false">Bookings</button>
+        <button role="tab" data-t="cap" aria-selected="false">Limits &amp; dates</button>
         <button role="tab" data-t="events" aria-selected="false">Events</button>
         <button role="tab" data-t="gallery" aria-selected="false">Gallery</button>
         <button role="tab" data-t="enq" aria-selected="false">Enquiries <b class="badge" id="enqBadge" hidden>0</b></button>
         <button role="tab" data-t="set" aria-selected="false">Settings</button>
       </div>
 
-      <section data-p="bookings">
+      <section data-p="overview">
+        <div class="stat-row" id="stats"></div>
+        <h2 class="h2s">Today's bookings</h2>
+        <div id="todayList" class="bk-list"></div>
+        <h2 class="h2s sp">Last 14 days</h2>
+        <p class="hint"><span class="key v"></span> Visits &nbsp; <span class="key b"></span> Bookings made</p>
+        <div id="chart" class="chart" role="img" aria-label="Visits and bookings per day for the last 14 days"></div>
+        <h2 class="h2s sp">Most viewed pages (30 days)</h2>
+        <div id="topPages" class="top-pages"></div>
+      </section>
+
+      <section data-p="bookings" hidden>
         <div class="toolbar">
           <label>Show <select id="bkFilter"><option value="upcoming">Upcoming</option><option value="today">Today</option><option value="pending">Pending</option><option value="cancelled">Cancelled</option><option value="all">All</option></select></label>
           <label class="grow">Search <input id="bkSearch" type="search" placeholder="Name or phone"></label>
@@ -61,12 +73,27 @@
 
       <section data-p="cap" hidden>
         <div class="panel">
-          <h2 class="h2s">Default daily cap</h2>
-          <p class="hint">The maximum number of bookings (not guests) accepted per day. When a day reaches its cap, booking closes for that day on its own.</p>
-          <form id="capForm" class="inline-form"><input id="capDefault" type="number" min="0" max="1000" required aria-label="Default daily cap"><button class="btn btn-solid btn-sm" type="submit">Save default</button><span class="hint" id="capOk" role="status"></span></form>
+          <h2 class="h2s">Limits</h2>
+          <p class="hint">When a day or a time slot reaches its limit, it closes for booking automatically. The same limits are enforced on the server, so the café cannot be overbooked.</p>
+          <form id="capForm" class="auth-form" novalidate>
+            <div class="two">
+              <div class="field"><label for="capUnit">Count limits in</label><select id="capUnit"><option value="tables">Tables (one booking = one table)</option><option value="guests">Guests (people)</option></select></div>
+              <div class="field"><label for="capDefault">Default limit per day</label><input id="capDefault" type="number" min="0" max="1000" required></div>
+            </div>
+            <div class="field"><label for="slotDefault">Default limit per time slot <em>(leave blank for no limit)</em></label><input id="slotDefault" type="number" min="0" max="1000" style="max-width:14rem"></div>
+            <div class="cta-row"><button class="btn btn-solid btn-sm" type="submit">Save limits</button><span class="hint" id="capOk" role="status"></span></div>
+          </form>
         </div>
+
+        <div class="panel">
+          <h2 class="h2s">Blackout dates</h2>
+          <p class="hint">Close booking completely for holidays or private buyouts. Guests are told the café is not taking bookings that day.</p>
+          <form id="boForm" class="inline-form"><input id="boDay" type="date" required aria-label="Date"><input id="boWhy" type="text" maxlength="120" placeholder="Reason (only you see this)" aria-label="Reason"><button class="btn btn-solid btn-sm" type="submit">Add</button></form>
+          <div id="boList" class="bo-list"></div>
+        </div>
+
         <h2 class="h2s">Next 30 days</h2>
-        <p class="hint">Set a different cap for any day. Leave blank to use the default.</p>
+        <p class="hint">Set a different limit for any day, or open a day to set limits for individual time slots. Leave blank to use the defaults.</p>
         <div id="capList" class="cap-list"></div>
       </section>
 
@@ -94,7 +121,7 @@
           <p class="hint">Photos are resized and compressed in your browser before upload, so the gallery loads quickly on mobile.</p>
           <form id="gaForm" class="auth-form" novalidate>
             <div class="two"><div class="field"><label for="gaCat">Category</label><select id="gaCat"><option value="food">Food</option><option value="interiors">Interiors</option><option value="events">Events</option></select></div>
-            <div class="field"><label for="gaCap">Caption <em>(optional)</em></label><input id="gaCap" type="text" maxlength="200"></div></div>
+            <div class="field"><label for="gaCap">Description <em>(for search engines and screen readers)</em></label><input id="gaCap" type="text" maxlength="200" required placeholder="For example: Beetroot tikki chaat on a brass plate"></div></div>
             <div class="field"><label for="gaFiles">Photos</label><input id="gaFiles" type="file" accept="image/*" multiple></div>
             <p class="err" id="errGa" role="alert"></p><p class="hint" id="gaProg" role="status"></p>
             <button class="btn btn-solid btn-sm" type="submit">Upload</button>
