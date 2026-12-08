@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in or create an account — Romeo Lane Patna</title>
+<meta name="claude:search" content="Sign in and create-account page for a café website. Email and password forms with tabs, password reset, and a lemon, rosewood and pale blue palette.">
+<meta name="description" content="Sign in to Romeo Lane or create an account to keep track of your bookings.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://romeolanepat.github.io/romeolane-cafe/login.html">
+<meta property="og:title" content="Sign in or create an account — Romeo Lane Patna">
+<meta property="og:description" content="Sign in to Romeo Lane or create an account to keep track of your bookings.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://romeolanepat.github.io/romeolane-cafe/login.html">
+<meta name="theme-color" content="#FFF8CA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%236B0B0C'/%3E%3Cpath d='M20 46V18h13a9 9 0 0 1 2 17.8L44 46' fill='none' stroke='%23FFF8CA' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="login" data-nav="solid">
+<div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="index.html" aria-label="Romeo Lane, home">Romeo Lane</a>
+  <nav aria-label="Primary">
+    <a href="about.html">Story</a>
+    <a href="index.html#menu">Menu</a>
+    <a href="events.html">Events</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="location.html">Location</a>
+  </nav>
+  <a class="nav-acct" id="navAcct" href="login.html">Sign in</a>
+  <a class="btn btn-solid btn-sm" href="reserve.html">Reserve</a>
+</header>
+
+<main class="rv">
+  <div class="wrap auth-wrap">
+    <div class="auth-intro">
+      <p class="kicker dark" data-reveal>Your account</p>
+      <h1 class="big" data-split>Welcome back to the lane.</h1>
+      <p class="lead" data-reveal>Create an account to book faster and see your reservations in one place.</p>
+    </div>
+    <div class="auth-card" data-reveal>
+      <div class="tabs2" role="tablist" aria-label="Account">
+        <button type="button" role="tab" id="tabIn" aria-selected="true" aria-controls="formIn">Sign in</button>
+        <button type="button" role="tab" id="tabUp" aria-selected="false" aria-controls="formUp">Create account</button>
+      </div>
+      <p class="notice" id="notice" role="status" hidden></p>
+
+      <form id="formIn" class="auth-form" novalidate>
+        <div class="field"><label for="inEmail">Email</label><input id="inEmail" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="inPass">Password</label><input id="inPass" type="password" autocomplete="current-password" required></div>
+        <p class="err" id="errIn" role="alert"></p>
+        <button class="btn btn-solid" type="submit">Sign in</button>
+        <button class="linklike" type="button" id="forgot">Forgot your password?</button>
+      </form>
+
+      <form id="formUp" class="auth-form" hidden novalidate>
+        <div class="field"><label for="upName">Full name</label><input id="upName" type="text" autocomplete="name" required></div>
+        <div class="field"><label for="upPhone">Phone <em>(optional)</em></label><input id="upPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91"></div>
+        <div class="field"><label for="upEmail">Email</label><input id="upEmail" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="upPass">Create a password</label><input id="upPass" type="password" autocomplete="new-password" minlength="8" required><p class="hint">At least 8 characters.</p></div>
+        <p class="err" id="errUp" role="alert"></p>
+        <button class="btn btn-solid" type="submit">Create account</button>
+      </form>
+
+      <form id="formNew" class="auth-form" hidden novalidate>
+        <p class="lead sm">Choose a new password.</p>
+        <div class="field"><label for="newPass">New password</label><input id="newPass" type="password" autocomplete="new-password" minlength="8" required></div>
+        <p class="err" id="errNew" role="alert"></p>
+        <button class="btn btn-solid" type="submit">Save password</button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p class="mark" id="mark" aria-hidden="true">Romeo Lane</p>
+    <div class="foot">
+      <p>Part of the Romeo Lane hospitality family, with houses in Delhi, Goa, Haryana and Mussoorie.</p>
+      <p class="fine"><a href="index.html">Home</a> &nbsp;/&nbsp; <a href="about.html">Story</a> &nbsp;/&nbsp; <a href="events.html">Events</a> &nbsp;/&nbsp; <a href="gallery.html">Gallery</a> &nbsp;/&nbsp; <a href="private-events.html">Private events</a> &nbsp;/&nbsp; <a href="reserve.html">Reserve</a> &nbsp;/&nbsp; <a href="location.html">Location</a> &nbsp;/&nbsp; © <span id="yr"></span> Romeo Lane Patna</p>
+    </div>
+  </div>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script defer src="config.js"></script>
+<script defer src="auth.js"></script>
+<script defer src="site.js"></script>
+<script defer src="login.js"></script>
+</body>
+</html>

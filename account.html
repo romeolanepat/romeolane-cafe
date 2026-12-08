@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your account — Romeo Lane Patna</title>
+<meta name="claude:search" content="Account page showing a signed-in guest their profile and table bookings with cancel buttons.">
+<meta name="description" content="Your Romeo Lane bookings and profile.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://romeolanepat.github.io/romeolane-cafe/account.html">
+<meta property="og:title" content="Your account — Romeo Lane Patna">
+<meta property="og:description" content="Your Romeo Lane bookings and profile.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://romeolanepat.github.io/romeolane-cafe/account.html">
+<meta name="theme-color" content="#FFF8CA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%236B0B0C'/%3E%3Cpath d='M20 46V18h13a9 9 0 0 1 2 17.8L44 46' fill='none' stroke='%23FFF8CA' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="account" data-nav="solid">
+<div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="index.html" aria-label="Romeo Lane, home">Romeo Lane</a>
+  <nav aria-label="Primary">
+    <a href="about.html">Story</a>
+    <a href="index.html#menu">Menu</a>
+    <a href="events.html">Events</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="location.html">Location</a>
+  </nav>
+  <a class="nav-acct" id="navAcct" href="login.html">Sign in</a>
+  <a class="btn btn-solid btn-sm" href="reserve.html">Reserve</a>
+</header>
+
+<main class="rv">
+  <div class="wrap">
+    <p class="kicker dark" data-reveal>Your account</p>
+    <h1 class="big" id="hello" data-reveal>Hello.</h1>
+    <p class="lead" id="who" data-reveal></p>
+    <div class="cta-row" data-reveal><a class="btn btn-solid" href="reserve.html">Book a table</a><a class="btn btn-line" id="dashLink" href="admin.html" hidden>Owner dashboard</a><button class="btn btn-line" type="button" id="signOut">Sign out</button></div>
+
+    <div class="acct-grid">
+      <section>
+        <h2 class="h2s">Your bookings</h2>
+        <div id="bookings" class="bk-list" aria-live="polite"><p class="hint">Loading…</p></div>
+      </section>
+      <section>
+        <h2 class="h2s">Your details</h2>
+        <form id="profile" class="auth-form" novalidate>
+          <div class="field"><label for="pName">Full name</label><input id="pName" type="text" autocomplete="name"></div>
+          <div class="field"><label for="pPhone">Phone</label><input id="pPhone" type="tel" autocomplete="tel" inputmode="tel"></div>
+          <p class="err" id="errP" role="alert"></p>
+          <button class="btn btn-line" type="submit">Save details</button>
+          <p class="hint" id="okP" role="status"></p>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p class="mark" id="mark" aria-hidden="true">Romeo Lane</p>
+    <div class="foot">
+      <p>Part of the Romeo Lane hospitality family, with houses in Delhi, Goa, Haryana and Mussoorie.</p>
+      <p class="fine"><a href="index.html">Home</a> &nbsp;/&nbsp; <a href="about.html">Story</a> &nbsp;/&nbsp; <a href="events.html">Events</a> &nbsp;/&nbsp; <a href="gallery.html">Gallery</a> &nbsp;/&nbsp; <a href="private-events.html">Private events</a> &nbsp;/&nbsp; <a href="reserve.html">Reserve</a> &nbsp;/&nbsp; <a href="location.html">Location</a> &nbsp;/&nbsp; © <span id="yr"></span> Romeo Lane Patna</p>
+    </div>
+  </div>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script defer src="config.js"></script>
+<script defer src="auth.js"></script>
+<script defer src="site.js"></script>
+<script defer src="account.js"></script>
+</body>
+</html>

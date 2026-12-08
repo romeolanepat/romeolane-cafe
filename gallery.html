@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery — Romeo Lane Patna</title>
+<meta name="claude:search" content="Photo gallery for a café and lounge. A filterable grid of food, interiors and event photos with a full-screen viewer. Lemon, rosewood and pale blue palette.">
+<meta name="description" content="Photos of the food, the interiors and past events at Romeo Lane Patna.">
+<link rel="canonical" href="https://romeolanepat.github.io/romeolane-cafe/gallery.html">
+<meta property="og:title" content="Gallery — Romeo Lane Patna">
+<meta property="og:description" content="Photos of the food, the interiors and past events at Romeo Lane Patna.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://romeolanepat.github.io/romeolane-cafe/gallery.html">
+<meta name="theme-color" content="#FFF8CA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%236B0B0C'/%3E%3Cpath d='M20 46V18h13a9 9 0 0 1 2 17.8L44 46' fill='none' stroke='%23FFF8CA' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="gallery" data-nav="solid">
+<div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="index.html" aria-label="Romeo Lane, home">Romeo Lane</a>
+  <nav aria-label="Primary">
+    <a href="about.html">Story</a>
+    <a href="index.html#menu">Menu</a>
+    <a href="events.html">Events</a>
+    <a href="gallery.html" aria-current="page">Gallery</a>
+    <a href="location.html">Location</a>
+  </nav>
+  <a class="nav-acct" id="navAcct" href="login.html">Sign in</a>
+  <a class="btn btn-solid btn-sm" href="reserve.html">Reserve</a>
+</header>
+
+<main class="rv">
+  <div class="wrap rv-head">
+    <p class="kicker dark" data-reveal>Gallery</p>
+    <h1 class="big" data-split>The food, the room, the nights.</h1>
+  </div>
+  <div class="wrap">
+    <div class="chips gal-filter" id="galFilter" role="group" aria-label="Filter photos"></div>
+    <div id="grid" class="gal-grid" aria-live="polite"><p class="hint">Loading…</p></div>
+  </div>
+</main>
+<dialog id="lb" class="lb" aria-label="Photo viewer"><button type="button" class="lb-x" id="lbX" aria-label="Close">×</button><button type="button" class="lb-n lb-p" id="lbP" aria-label="Previous photo">‹</button><figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure><button type="button" class="lb-n lb-nx" id="lbN" aria-label="Next photo">›</button></dialog>
+
+<footer class="footer">
+  <div class="wrap">
+    <p class="mark" id="mark" aria-hidden="true">Romeo Lane</p>
+    <div class="foot">
+      <p>Part of the Romeo Lane hospitality family, with houses in Delhi, Goa, Haryana and Mussoorie.</p>
+      <p class="fine"><a href="index.html">Home</a> &nbsp;/&nbsp; <a href="about.html">Story</a> &nbsp;/&nbsp; <a href="events.html">Events</a> &nbsp;/&nbsp; <a href="gallery.html">Gallery</a> &nbsp;/&nbsp; <a href="private-events.html">Private events</a> &nbsp;/&nbsp; <a href="reserve.html">Reserve</a> &nbsp;/&nbsp; <a href="location.html">Location</a> &nbsp;/&nbsp; © <span id="yr"></span> Romeo Lane Patna</p>
+    </div>
+  </div>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script defer src="config.js"></script>
+<script defer src="auth.js"></script>
+<script defer src="site.js"></script>
+<script defer src="gallery.js"></script>
+</body>
+</html>

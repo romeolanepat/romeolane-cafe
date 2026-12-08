@@ -10,6 +10,9 @@
 <meta property="og:title" content="Romeo Lane Patna">
 <meta property="og:description" content="Café by day, lounge by night. Boring Road, Patna.">
 <meta property="og:type" content="website">
+<link rel="canonical" href="https://romeolanepat.github.io/romeolane-cafe/">
+<meta property="og:url" content="https://romeolanepat.github.io/romeolane-cafe/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": ["Restaurant", "CafeOrCoffeeShop", "BarOrPub"], "name": "Romeo Lane Patna", "description": "A multi-level café, lounge and fine-dining house on Boring Road, Patna. Modern Indian, Continental, Italian, Asian and Middle Eastern plates, specialty coffee, handcrafted mocktails and DJ nights.", "url": "https://romeolanepat.github.io/romeolane-cafe/", "telephone": "+919199966935", "email": "romeolane.patna@gmail.com", "priceRange": "₹₹₹ (₹2,000 to ₹2,600 for two)", "servesCuisine": ["Modern Indian", "Continental", "Italian", "Asian", "Middle Eastern", "Café"], "address": {"@type": "PostalAddress", "streetAddress": "1st & 2nd Floor, B-9, SK Puri, Boring Road", "addressLocality": "Patna", "addressRegion": "Bihar", "postalCode": "800001", "addressCountry": "IN"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "12:00", "closes": "23:30"}], "hasMap": "https://www.google.com/maps/search/?api=1&query=Romeo+Lane+Boring+Road+Patna", "acceptsReservations": "https://romeolanepat.github.io/romeolane-cafe/reserve.html", "sameAs": ["https://www.instagram.com/romeolanepatna/", "https://www.facebook.com/p/Romeo-Lane-Patna-61593200070494/"]}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%236B0B0C'/%3E%3Cpath d='M20 46V18h13a9 9 0 0 1 2 17.8L44 46' fill='none' stroke='%23FFF8CA' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,10 +27,12 @@
   <a class="brand" href="#lane" aria-label="Romeo Lane, back to top">Romeo Lane</a>
   <nav aria-label="Primary">
     <a href="about.html">Story</a>
-    <a href="#menu">Menu</a>
-    <a href="#night">Nights</a>
+    <a href="index.html#menu">Menu</a>
+    <a href="events.html">Events</a>
+    <a href="gallery.html">Gallery</a>
     <a href="location.html">Location</a>
   </nav>
+  <a class="nav-acct" id="navAcct" href="login.html">Sign in</a>
   <a class="btn btn-solid btn-sm" href="reserve.html">Reserve</a>
 </header>
 
@@ -289,7 +294,7 @@
     <p class="mark" id="mark" aria-hidden="true">Romeo Lane</p>
     <div class="foot">
       <p>Part of the Romeo Lane hospitality family, with houses in Delhi, Goa, Haryana and Mussoorie.</p>
-      <p class="fine"><a href="about.html">Story</a> &nbsp;/&nbsp; <a href="reserve.html">Reserve</a> &nbsp;/&nbsp; <a href="location.html">Location</a> &nbsp;/&nbsp; © <span id="yr"></span> Romeo Lane Patna</p>
+      <p class="fine"><a href="index.html">Home</a> &nbsp;/&nbsp; <a href="about.html">Story</a> &nbsp;/&nbsp; <a href="events.html">Events</a> &nbsp;/&nbsp; <a href="gallery.html">Gallery</a> &nbsp;/&nbsp; <a href="private-events.html">Private events</a> &nbsp;/&nbsp; <a href="reserve.html">Reserve</a> &nbsp;/&nbsp; <a href="location.html">Location</a> &nbsp;/&nbsp; © <span id="yr"></span> Romeo Lane Patna</p>
     </div>
   </div>
 </footer>
@@ -306,6 +311,9 @@
   </defs>
 </svg>
 
-<script src="app.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script defer src="config.js"></script>
+<script defer src="auth.js"></script>
+<script defer src="app.js"></script>
 </body>
 </html>

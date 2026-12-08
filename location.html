@@ -7,6 +7,9 @@
 <meta name="claude:search" content="Location page for a café and lounge on Boring Road in Patna. Scrolling zooms in through country, state, city and road labels until an illustrated street map appears, a route draws along the road and a pin drops on the building. Buttons open Google Maps. Lemon, rosewood and pale blue palette.">
 <meta name="description" content="Find Romeo Lane Patna on Boring Road, near SK Puri Park and opposite Haldiram's. Open daily 12 PM to 11:30 PM.">
 <meta name="theme-color" content="#CDE3E8">
+<link rel="canonical" href="https://romeolanepat.github.io/romeolane-cafe/location.html">
+<meta property="og:title" content="Location — Romeo Lane Patna">
+<meta property="og:url" content="https://romeolanepat.github.io/romeolane-cafe/location.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%236B0B0C'/%3E%3Cpath d='M20 46V18h13a9 9 0 0 1 2 17.8L44 46' fill='none' stroke='%23FFF8CA' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,9 +24,11 @@
   <nav aria-label="Primary">
     <a href="about.html">Story</a>
     <a href="index.html#menu">Menu</a>
-    <a href="index.html#night">Nights</a>
-    <a href="location.html" aria-current="page">Location</a>
+    <a href="events.html">Events</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="location.html">Location</a>
   </nav>
+  <a class="nav-acct" id="navAcct" href="login.html">Sign in</a>
   <a class="btn btn-solid btn-sm" href="reserve.html">Reserve</a>
 </header>
 
@@ -118,7 +123,7 @@
     <p class="mark" id="mark" aria-hidden="true">Romeo Lane</p>
     <div class="foot">
       <p>Part of the Romeo Lane hospitality family, with houses in Delhi, Goa, Haryana and Mussoorie.</p>
-      <p class="fine"><a href="index.html">Home</a> &nbsp;/&nbsp; <a href="about.html">Story</a> &nbsp;/&nbsp; <a href="reserve.html">Reserve</a> &nbsp;/&nbsp; <a href="location.html">Location</a> &nbsp;/&nbsp; © <span id="yr"></span> Romeo Lane Patna</p>
+      <p class="fine"><a href="index.html">Home</a> &nbsp;/&nbsp; <a href="about.html">Story</a> &nbsp;/&nbsp; <a href="events.html">Events</a> &nbsp;/&nbsp; <a href="gallery.html">Gallery</a> &nbsp;/&nbsp; <a href="private-events.html">Private events</a> &nbsp;/&nbsp; <a href="reserve.html">Reserve</a> &nbsp;/&nbsp; <a href="location.html">Location</a> &nbsp;/&nbsp; © <span id="yr"></span> Romeo Lane Patna</p>
     </div>
   </div>
 </footer>
@@ -128,7 +133,10 @@
   <div><svg viewBox="-30 -80 60 90" width="56" aria-hidden="true"><path d="M0 0C-6-20-24-34-24-58A24 24 0 1 1 24-58C24-34 6-20 0 0Z" fill="#FFF8CA"/><circle cx="0" cy="-58" r="9" fill="#6B0B0C"/></svg><p>Taking you to the map…</p></div>
 </div>
 
-<script src="site.js"></script>
-<script src="location.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script defer src="config.js"></script>
+<script defer src="auth.js"></script>
+<script defer src="site.js"></script>
+<script defer src="location.js"></script>
 </body>
 </html>

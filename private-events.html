@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private events — Romeo Lane Patna</title>
+<meta name="claude:search" content="Private event enquiry page for a café and lounge. A short form for birthdays, parties and corporate events that sends an enquiry to the venue. Lemon, rosewood and pale blue palette.">
+<meta name="description" content="Plan a birthday, party or corporate event at Romeo Lane Patna. Send an enquiry and the team will get in touch.">
+<link rel="canonical" href="https://romeolanepat.github.io/romeolane-cafe/private-events.html">
+<meta property="og:title" content="Private events — Romeo Lane Patna">
+<meta property="og:description" content="Plan a birthday, party or corporate event at Romeo Lane Patna. Send an enquiry and the team will get in touch.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://romeolanepat.github.io/romeolane-cafe/private-events.html">
+<meta name="theme-color" content="#FFF8CA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%236B0B0C'/%3E%3Cpath d='M20 46V18h13a9 9 0 0 1 2 17.8L44 46' fill='none' stroke='%23FFF8CA' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="private" data-nav="solid">
+<div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="index.html" aria-label="Romeo Lane, home">Romeo Lane</a>
+  <nav aria-label="Primary">
+    <a href="about.html">Story</a>
+    <a href="index.html#menu">Menu</a>
+    <a href="events.html">Events</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="location.html">Location</a>
+  </nav>
+  <a class="nav-acct" id="navAcct" href="login.html">Sign in</a>
+  <a class="btn btn-solid btn-sm" href="reserve.html">Reserve</a>
+</header>
+
+<main class="rv">
+  <div class="wrap rv-head">
+    <p class="kicker dark" data-reveal>Private events</p>
+    <h1 class="big" data-split>Celebrate on the lane.</h1>
+    <p class="lead" data-reveal>Birthdays, parties and corporate evenings across two floors, with a DJ station, a small dance floor and a menu from five cuisines. Tell us what you have in mind.</p>
+  </div>
+  <div class="wrap pe-grid">
+    <form class="rv-form" id="peForm" novalidate>
+      <fieldset class="step" data-reveal>
+        <legend><span>01</span> The event</legend>
+        <div class="field"><span class="lab" id="typeLab">What are you planning?</span><div class="chips" id="types" role="radiogroup" aria-labelledby="typeLab"></div><p class="err" id="errType" role="alert"></p></div>
+        <div class="field"><label for="guests">Number of guests</label><input id="guests" type="number" min="1" max="500" inputmode="numeric" required><p class="err" id="errGuests" role="alert"></p></div>
+        <div class="field"><label for="edate">Preferred date <em>(optional)</em></label><input id="edate" type="date"></div>
+        <div class="field"><label for="msg">Tell us more <em>(optional)</em></label><textarea id="msg" rows="3" placeholder="Occasion, timing, decor, food and drink ideas…"></textarea></div>
+      </fieldset>
+      <fieldset class="step" data-reveal>
+        <legend><span>02</span> You</legend>
+        <div class="field"><label for="peName">Name</label><input id="peName" type="text" autocomplete="name" required><p class="err" id="errName" role="alert"></p></div>
+        <div class="field"><label for="pePhone">Phone</label><input id="pePhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91" required><p class="err" id="errPhone" role="alert"></p></div>
+        <div class="field"><label for="peEmail">Email <em>(optional)</em></label><input id="peEmail" type="email" autocomplete="email"><p class="err" id="errEmail" role="alert"></p></div>
+      </fieldset>
+      <div class="submit-row" data-reveal><p class="err" id="errForm" role="alert"></p><button class="btn btn-solid" type="submit">Send enquiry</button><p class="hint">The team will reach out by phone or email.</p></div>
+    </form>
+    <aside class="rv-side"><div class="slip alt"><p class="slip-k">What we host</p><ul class="host-list"><li>Birthdays</li><li>Parties</li><li>Corporate events</li><li>Anniversaries</li></ul><p class="slip-foot">First floor: lounge, DJ station, small dance floor.<br>Second floor: balcony and quieter corners.</p></div></aside>
+  </div>
+  <div class="wrap sent" id="peSent" hidden><p class="kicker dark">Thank you</p><h2 class="big">Enquiry received.</h2><p class="lead">The team has been told and will get back to you soon. For anything urgent, call <a href="tel:+919199966935">+91 91999 66935</a>.</p><div class="cta-row"><a class="btn btn-solid" href="index.html">Back home</a></div></div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p class="mark" id="mark" aria-hidden="true">Romeo Lane</p>
+    <div class="foot">
+      <p>Part of the Romeo Lane hospitality family, with houses in Delhi, Goa, Haryana and Mussoorie.</p>
+      <p class="fine"><a href="index.html">Home</a> &nbsp;/&nbsp; <a href="about.html">Story</a> &nbsp;/&nbsp; <a href="events.html">Events</a> &nbsp;/&nbsp; <a href="gallery.html">Gallery</a> &nbsp;/&nbsp; <a href="private-events.html">Private events</a> &nbsp;/&nbsp; <a href="reserve.html">Reserve</a> &nbsp;/&nbsp; <a href="location.html">Location</a> &nbsp;/&nbsp; © <span id="yr"></span> Romeo Lane Patna</p>
+    </div>
+  </div>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script defer src="config.js"></script>
+<script defer src="auth.js"></script>
+<script defer src="site.js"></script>
+<script defer src="private-events.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner dashboard — Romeo Lane</title>
+<meta name="claude:search" content="Private owner dashboard for managing bookings, daily capacity, events, gallery photos and enquiries.">
+<meta name="description" content="Romeo Lane owner dashboard.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://romeolanepat.github.io/romeolane-cafe/admin.html">
+<meta property="og:title" content="Owner dashboard — Romeo Lane">
+<meta property="og:description" content="Romeo Lane owner dashboard.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://romeolanepat.github.io/romeolane-cafe/admin.html">
+<meta name="theme-color" content="#FFF8CA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%236B0B0C'/%3E%3Cpath d='M20 46V18h13a9 9 0 0 1 2 17.8L44 46' fill='none' stroke='%23FFF8CA' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="admin" data-nav="solid">
+<div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="index.html" aria-label="Romeo Lane, home">Romeo Lane</a>
+  <nav aria-label="Primary">
+    <a href="about.html">Story</a>
+    <a href="index.html#menu">Menu</a>
+    <a href="events.html">Events</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="location.html">Location</a>
+  </nav>
+  <a class="nav-acct" id="navAcct" href="login.html">Sign in</a>
+  <a class="btn btn-solid btn-sm" href="reserve.html">Reserve</a>
+</header>
+
+<main class="rv admin">
+  <div class="wrap">
+    <div id="gate" class="gate"><p class="hint">Checking your sign-in…</p></div>
+    <div id="app" hidden>
+      <div class="ad-head"><div><p class="kicker dark">Owner dashboard</p><h1 class="ad-title">Romeo Lane</h1></div><button class="btn btn-line btn-sm" id="out" type="button">Sign out</button></div>
+      <div class="tabs2 ad-tabs" role="tablist" aria-label="Dashboard sections" id="adTabs">
+        <button role="tab" data-t="bookings" aria-selected="true">Bookings</button>
+        <button role="tab" data-t="cap" aria-selected="false">Daily cap</button>
+        <button role="tab" data-t="events" aria-selected="false">Events</button>
+        <button role="tab" data-t="gallery" aria-selected="false">Gallery</button>
+        <button role="tab" data-t="enq" aria-selected="false">Enquiries <b class="badge" id="enqBadge" hidden>0</b></button>
+        <button role="tab" data-t="set" aria-selected="false">Settings</button>
+      </div>
+
+      <section data-p="bookings">
+        <div class="toolbar">
+          <label>Show <select id="bkFilter"><option value="upcoming">Upcoming</option><option value="today">Today</option><option value="pending">Pending</option><option value="cancelled">Cancelled</option><option value="all">All</option></select></label>
+          <label class="grow">Search <input id="bkSearch" type="search" placeholder="Name or phone"></label>
+          <button class="btn btn-line btn-sm" id="bkRefresh" type="button">Refresh</button>
+        </div>
+        <p class="hint" id="bkCount"></p>
+        <div id="bkList" class="bk-list"></div>
+      </section>
+
+      <section data-p="cap" hidden>
+        <div class="panel">
+          <h2 class="h2s">Default daily cap</h2>
+          <p class="hint">The maximum number of bookings (not guests) accepted per day. When a day reaches its cap, booking closes for that day on its own.</p>
+          <form id="capForm" class="inline-form"><input id="capDefault" type="number" min="0" max="1000" required aria-label="Default daily cap"><button class="btn btn-solid btn-sm" type="submit">Save default</button><span class="hint" id="capOk" role="status"></span></form>
+        </div>
+        <h2 class="h2s">Next 30 days</h2>
+        <p class="hint">Set a different cap for any day. Leave blank to use the default.</p>
+        <div id="capList" class="cap-list"></div>
+      </section>
+
+      <section data-p="events" hidden>
+        <div class="panel">
+          <h2 class="h2s" id="evFormTitle">Add an event or offer</h2>
+          <form id="evForm" class="auth-form" novalidate>
+            <div class="two"><div class="field"><label for="evKind">Type</label><select id="evKind"><option value="event">Event</option><option value="offer">Offer</option></select></div>
+            <div class="field"><label for="evTitle">Title</label><input id="evTitle" type="text" maxlength="120" required></div></div>
+            <div class="field"><label for="evDesc">Description</label><textarea id="evDesc" rows="3" maxlength="2000"></textarea></div>
+            <div class="two"><div class="field"><label for="evStart">Starts</label><input id="evStart" type="datetime-local"></div>
+            <div class="field"><label for="evEnd">Ends <em>(optional)</em></label><input id="evEnd" type="datetime-local"></div></div>
+            <div class="field"><label for="evImg">Image <em>(optional, compressed automatically)</em></label><input id="evImg" type="file" accept="image/*"></div>
+            <label class="check"><input id="evPub" type="checkbox" checked> Published (visible on the website)</label>
+            <p class="err" id="errEv" role="alert"></p>
+            <div class="cta-row"><button class="btn btn-solid btn-sm" type="submit" id="evSave">Save</button><button class="btn btn-line btn-sm" type="button" id="evCancel" hidden>Cancel edit</button></div>
+          </form>
+        </div>
+        <div id="evList" class="bk-list"></div>
+      </section>
+
+      <section data-p="gallery" hidden>
+        <div class="panel">
+          <h2 class="h2s">Add photos</h2>
+          <p class="hint">Photos are resized and compressed in your browser before upload, so the gallery loads quickly on mobile.</p>
+          <form id="gaForm" class="auth-form" novalidate>
+            <div class="two"><div class="field"><label for="gaCat">Category</label><select id="gaCat"><option value="food">Food</option><option value="interiors">Interiors</option><option value="events">Events</option></select></div>
+            <div class="field"><label for="gaCap">Caption <em>(optional)</em></label><input id="gaCap" type="text" maxlength="200"></div></div>
+            <div class="field"><label for="gaFiles">Photos</label><input id="gaFiles" type="file" accept="image/*" multiple></div>
+            <p class="err" id="errGa" role="alert"></p><p class="hint" id="gaProg" role="status"></p>
+            <button class="btn btn-solid btn-sm" type="submit">Upload</button>
+          </form>
+        </div>
+        <div id="gaList" class="ga-admin"></div>
+      </section>
+
+      <section data-p="enq" hidden><div id="enqList" class="bk-list"></div></section>
+
+      <section data-p="set" hidden>
+        <div class="panel">
+          <h2 class="h2s">Alert email</h2>
+          <p class="hint">New bookings and private event enquiries are emailed here.</p>
+          <form id="setForm" class="inline-form"><input id="setEmail" type="email" required aria-label="Alert email"><button class="btn btn-solid btn-sm" type="submit">Save</button><span class="hint" id="setOk" role="status"></span></form>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p class="mark" id="mark" aria-hidden="true">Romeo Lane</p>
+    <div class="foot">
+      <p>Part of the Romeo Lane hospitality family, with houses in Delhi, Goa, Haryana and Mussoorie.</p>
+      <p class="fine"><a href="index.html">Home</a> &nbsp;/&nbsp; <a href="about.html">Story</a> &nbsp;/&nbsp; <a href="events.html">Events</a> &nbsp;/&nbsp; <a href="gallery.html">Gallery</a> &nbsp;/&nbsp; <a href="private-events.html">Private events</a> &nbsp;/&nbsp; <a href="reserve.html">Reserve</a> &nbsp;/&nbsp; <a href="location.html">Location</a> &nbsp;/&nbsp; © <span id="yr"></span> Romeo Lane Patna</p>
+    </div>
+  </div>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script defer src="config.js"></script>
+<script defer src="auth.js"></script>
+<script defer src="site.js"></script>
+<script defer src="admin.js"></script>
+</body>
+</html>

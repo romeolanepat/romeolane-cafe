@@ -8,7 +8,8 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const sm = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
   const hooks = [];
-  window.RL = { RM, $, $$, clamp, lerp, sm, onScroll: fn => hooks.push(fn) };
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  window.RL = { RM, $, $$, clamp, lerp, sm, esc, onScroll: fn => hooks.push(fn) };
 
   /* masked word reveal */
   function splitWords(el) {
