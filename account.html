@@ -60,8 +60,9 @@
       <section>
         <h2 class="h2s">Your details</h2>
         <form id="profile" class="auth-form" novalidate>
-          <div class="field"><label for="pName">Full name</label><input id="pName" type="text" autocomplete="name"></div>
-          <div class="field"><label for="pPhone">Phone</label><input id="pPhone" type="tel" autocomplete="tel" inputmode="tel"></div>
+          <div class="field"><label>Mobile number <em>(your login)</em></label><p class="static" id="pPhone">-</p></div>
+          <div class="field"><label for="pName">Name</label><input id="pName" type="text" autocomplete="name" maxlength="100"></div>
+          <div class="field"><label for="pEmail">Email <em>(optional)</em></label><input id="pEmail" type="email" autocomplete="email" placeholder="For booking confirmations"><p class="hint">Used for booking confirmations. It is not used to sign in.</p></div>
           <p class="err" id="errP" role="alert"></p>
           <button class="btn btn-line" type="submit">Save details</button>
           <p class="hint" id="okP" role="status"></p>

@@ -3,17 +3,31 @@
 The site is plain HTML, CSS and JavaScript. The database, logins, photo storage and email alerts run on Supabase
 (project `gkbrxrcspzavnxzfbmpk`, Mumbai). Everything below is a one-time job for the owner.
 
-## 1. Supabase Auth settings (Dashboard → Authentication)
-- **URL Configuration → Site URL**: the live address of the website (for example `https://romeolanepat.github.io/romeolane-cafe/`).
-- **URL Configuration → Redirect URLs**: add the same address with `/login.html` on the end, plus the Vercel address if used.
-- **Sign In / Providers → Email**: leave Email on. For launch, turn **Confirm email** off, because Supabase's built-in
-  mailer only sends a few emails an hour. Turn it back on once custom SMTP is set up (step 3).
+## 1. Phone login (one-time code, no passwords)
+Everyone signs in the same way: mobile number, then a 6-digit code by SMS. Email is an optional contact detail and is never used to sign in.
+
+In Supabase (Dashboard → Authentication):
+1. **Sign In / Providers → Phone**: turn it **on**.
+2. **Sign In / Providers → Email**: turn it **off**, so nobody can bypass the phone login. (The database also refuses any account without a phone number.)
+3. **URL Configuration → Site URL**: the live address of the website.
+4. **Rate Limits**: SMS messages per hour (default 30) can be raised once real guests arrive.
+
+### Sending the SMS
+Supabase generates and checks the code. An SMS provider has to deliver it. Pick one:
+- **MSG91 (recommended for India).** Needs an MSG91 account, a DLT-registered sender ID and an approved OTP template containing `##OTP##`
+  (DLT is required by TRAI for all SMS in India and can take a few days). Then:
+  1. Supabase → Edge Functions → Secrets: add `MSG91_AUTHKEY` and `MSG91_TEMPLATE_ID`.
+  2. Authentication → **Hooks → Send SMS** → choose the `send-sms` function. Supabase shows a secret that starts with `v1,whsec_`.
+     Add it as the secret `SEND_SMS_HOOK_SECRET`.
+- **Twilio, MessageBird or Vonage** work through Supabase's own Phone settings (Authentication → Sign In / Providers → Phone) with no hook.
+  India still requires DLT-approved templates for these.
+- **To try it before SMS is ready**: Phone settings → **Test Phone Numbers**. Add a number with a fixed code (for example `919876543210=123456`); it signs in with that code and sends no SMS.
 
 ## 2. Create the owner login
-1. Open the website, go to **Sign in → Create account**, and register with the owner's email and a strong password.
-2. Make that account the owner. In Supabase → SQL Editor run (change the email):
+1. Open the website, go to **Sign in → Create account**, and register with the owner's mobile number.
+2. Make that account the owner. In Supabase → SQL Editor run (use the number in international format without the plus):
    ```sql
-   insert into public.owners (user_id) select id from auth.users where email = 'owner@example.com';
+   insert into public.owners (user_id) select id from auth.users where phone = '919876543210';
    ```
 3. Sign in again. The nav shows **Dashboard**, which opens `admin.html`.
 
@@ -25,8 +39,6 @@ The site is plain HTML, CSS and JavaScript. The database, logins, photo storage 
 4. **Guest emails** ("we have your booking request" and "your table is confirmed") start working once the domain
    (`romeolanecafe.in`) is verified in Resend and a secret `MAIL_FROM` is added, for example
    `Romeo Lane <bookings@romeolanecafe.in>`. Until then guests see their confirmation on the website only.
-5. The same Resend account can be used as custom SMTP (Supabase → Authentication → SMTP) so sign-up and
-   password-reset emails reach everyone.
 
 ## 4. Search (SEO)
 - Page titles, descriptions, canonical links, local business structured data, `sitemap.xml` and `robots.txt` are in place.
