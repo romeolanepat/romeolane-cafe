@@ -1,7 +1,7 @@
 // Usage: node scripts/set-site-url.mjs https://your-domain.com/
 // Rewrites canonical links, og:url, structured data, sitemap and robots to the final address.
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
-const OLD = "https://romeolanepat.github.io/romeolane-cafe/";
+const OLD = "https://www.romeolanepatna.in/";
 let NEW = process.argv[2];
 if (!NEW) { console.error("Pass the new site address, e.g. https://romeolane.in/"); process.exit(1); }
 if (!NEW.endsWith("/")) NEW += "/";
