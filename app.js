@@ -314,7 +314,7 @@
       const mx = -13.5, wx = 13.5;
       const hand = [0, -47.5 + bob * .6];
 
-      /* ----- him: shirt, trousers, leather shoes ----- */
+      /* ----- him: white shirt, teal waistcoat, brown trousers and boots ----- */
       {
         const t = ph, hip = -47 + bob;
         const sway = RM ? 0 : Math.sin(t) * .7;
@@ -322,21 +322,23 @@
           const step = Math.sin(t + a), lift = RM ? 0 : Math.max(0, Math.cos(t + a)) * 4.2;
           const hx = mx + off, ax = hx + step * 2.2 + off * .12, ay = -3.4 - lift;
           const knee = [hx + step * 1.3 + off * .05, hip + 23.5 - lift * .4, 5.6];
-          limb([hx, hip, 7.8], knee, [ax, ay, 4.2], shade(hx - 4, hx + 4, '#2A0C0B', '#66211D'), rim);
+          limb([hx, hip, 7.8], knee, [ax, ay, 4.2], shade(hx - 4, hx + 4, '#3A2314', '#8A5A37'), rim);
           stroke([hx + .4, hip + 6, knee[0] + .3, knee[1], ax + .2, ay - 3], 'rgba(20,5,4,.35)', .55);   // crease
-          oval(ax, ay + 1.7, 3.1, 2.1, '#1A0807');                       // heel of the shoe
+          limb([(knee[0] + ax) / 2, (knee[1] + ay) / 2, 5.6], [ax, ay - 3, 4.9], [ax, ay + 1.2, 4.6], shade(ax - 3, ax + 3, '#241208', '#5C351E'), rim);   // boot
+          stroke([(knee[0] + ax) / 2 - 2.8, (knee[1] + ay) / 2 + .6, (knee[0] + ax) / 2, (knee[1] + ay) / 2 + 1.4, (knee[0] + ax) / 2 + 2.8, (knee[1] + ay) / 2 + .6], '#A77443', 1);   // boot top
+          oval(ax, ay + 1.7, 3.1, 2.1, '#241208');
           oval(ax, ay + 2.9, 3.2, .9, '#4A2016');                        // sole
           oval(ax - .9, ay + 1, 1, .55, 'rgba(255,226,170,.45)', -.4);   // shine
         });
-        const cloth = shade(mx - 13, mx + 13, '#7FA3B0', '#D5E9EF');
+        const cloth = shade(mx - 13, mx + 13, '#BDB5A6', '#FBF6EA');
         const swing = RM ? 0 : Math.sin(t) * 2.2;
         /* outer arm swings, inner arm reaches for her hand */
         const arm = (s, el, end) => {
-          limb([s, -77.5 + bob, 6.2], [el[0], el[1], 4.6], [end[0], end[1], 2.6], shade(el[0] - 3, el[0] + 3, '#8BACB9', '#CBE2E9'), rim);
+          limb([s, -77.5 + bob, 7], [el[0], el[1], 6], [end[0], end[1], 2.6], shade(el[0] - 3.5, el[0] + 3.5, '#C2BAAB', '#F8F2E4'), rim);
           const cx = el[0] + (end[0] - el[0]) * .52, cy = el[1] + (end[1] - el[1]) * .52;
           limb([cx, cy, 3.3], [(cx + end[0]) / 2, (cy + end[1]) / 2, 2.8], [end[0], end[1], 2.3], SKIN, null);   // rolled sleeve, forearm
           oval(end[0], end[1] + 1.2, 1.6, 2.2, SKIN);
-          oval(cx, cy, 2.1, 1, '#E8F4F7', Math.atan2(end[1] - el[1], end[0] - el[0]) + 1.571);
+          oval(cx, cy, 2.7, 1.5, '#FFFDF5', Math.atan2(end[1] - el[1], end[0] - el[0]) + 1.571);   // rolled cuff
         };
         arm(mx - 9.6, [mx - 13.4 + swing * .5, -63 + bob], [mx - 13.2 + swing * 1.5, -48.5 + bob]);
         arm(mx + 9.6, [mx + 13.2, -61.5 + bob], [hand[0] - 1, hand[1]]);
@@ -352,14 +354,36 @@
         ctx.bezierCurveTo(mx + 12.2, -81.5 + bob, mx + 7, -82 + bob, mx + 3.4, -83.4 + bob);
         ctx.quadraticCurveTo(mx, -82 + bob, mx - 3.4, -83.4 + bob);
         ctx.closePath(); ctx.fillStyle = cloth; ctx.fill(); edge();
-        stroke([mx - 9.5, -74 + bob, mx, -71 + bob, mx + 9.5, -74 + bob], 'rgba(40,70,82,.35)', .5);      // yoke seam
-        stroke([mx, -71.8 + bob, mx + sway * .3, -56 + bob, mx + sway, -40 + bob], 'rgba(40,70,82,.28)', .5);
-        stroke([mx - 7.6, -55 + bob, mx - 4, -52.5 + bob, mx - 2, -50 + bob], 'rgba(40,70,82,.3)', .55);  // folds
-        stroke([mx + 7.6, -57 + bob, mx + 4.6, -55 + bob, mx + 3, -52 + bob], 'rgba(40,70,82,.3)', .55);
-        ctx.fillStyle = '#3A1210'; ctx.fillRect(mx - 8.3, -49.2 + bob, 16.6, 1.7);                        // belt
+        /* waistcoat: narrow at the shoulders, so the shirt shows at the arms */
+        ctx.beginPath();
+        ctx.moveTo(mx - 4.2, -84.4 + bob);
+        ctx.quadraticCurveTo(mx - 7.4, -82.4 + bob, mx - 10.2, -81 + bob);
+        ctx.bezierCurveTo(mx - 7.8, -76 + bob, mx - 7.8, -71 + bob, mx - 11, -68.5 + bob);
+        ctx.bezierCurveTo(mx - 9.4, -62 + bob, mx - 8.4, -55 + bob, mx - 8.6, -49 + bob);
+        ctx.lineTo(mx - 10 + sway, -41.5 + bob);
+        ctx.lineTo(mx - .9 + sway, -39.6 + bob); ctx.lineTo(mx + sway * .6, -44 + bob); ctx.lineTo(mx + .9 + sway, -39.6 + bob);   // split tail
+        ctx.lineTo(mx + 10 + sway, -41.5 + bob);
+        ctx.lineTo(mx + 8.6, -49 + bob);
+        ctx.bezierCurveTo(mx + 8.4, -55 + bob, mx + 9.4, -62 + bob, mx + 11, -68.5 + bob);
+        ctx.bezierCurveTo(mx + 7.8, -71 + bob, mx + 7.8, -76 + bob, mx + 10.2, -81 + bob);
+        ctx.quadraticCurveTo(mx + 7.4, -82.4 + bob, mx + 4.2, -84.4 + bob);
+        ctx.quadraticCurveTo(mx, -82.6 + bob, mx - 4.2, -84.4 + bob);
+        ctx.closePath(); ctx.fillStyle = shade(mx - 11, mx + 11, '#132C33', '#3D6C74'); ctx.fill(); edge();
+        stroke([mx - 9.6, -79.6 + bob, mx - 6.6, -74 + bob, mx - 9.6, -69.4 + bob], '#8A6A3C', .7);   // armhole trim
+        stroke([mx + 9.6, -79.6 + bob, mx + 6.6, -74 + bob, mx + 9.6, -69.4 + bob], '#8A6A3C', .7);
+        stroke([mx - 8, -77 + bob, mx, -72.5 + bob, mx + 8, -77 + bob], 'rgba(7,24,28,.6)', .6);      // back yoke
+        [-4.4, 0, 4.4].forEach(k => {                                                              // stitched panels
+          stroke([mx + k * .8, -73.4 + bob, mx + k * .7, -62 + bob, mx + k, -51 + bob], 'rgba(7,24,28,.5)', .55);
+          stroke([mx + k * .8 + .7, -73.2 + bob, mx + k * .7 + .7, -62 + bob, mx + k + .7, -51 + bob], 'rgba(170,214,214,.22)', .4);
+        });
+        /* belt */
+        ctx.fillStyle = shade(mx - 9.4, mx + 9.4, '#3E220F', '#9A6435'); ctx.fillRect(mx - 9.2, -50.6 + bob, 18.4, 3.6);
+        stroke([mx - 9.2, -49.8 + bob, mx, -49.8 + bob, mx + 9.2, -49.8 + bob], 'rgba(255,220,160,.5)', .3);
+        stroke([mx - 9.2, -47.8 + bob, mx, -47.8 + bob, mx + 9.2, -47.8 + bob], 'rgba(255,220,160,.35)', .3);
+        [-5.6, 5.6].forEach(k => { ctx.fillStyle = '#2C170A'; ctx.fillRect(mx + k - .8, -51 + bob, 1.6, 4.4); });
         /* neck, collar, head */
         limb([mx, -82.6 + bob, 5.4], [mx, -85 + bob, 4.9], [mx, -88 + bob, 4.8], shade(mx - 3, mx + 3, SKIN_D, SKIN), null);
-        stroke([mx - 3.8, -83.6 + bob, mx, -81.4 + bob, mx + 3.8, -83.6 + bob], '#EEF8FA', 1.5);
+        stroke([mx - 4, -84.6 + bob, mx, -83 + bob, mx + 4, -84.6 + bob], '#3D6C74', 2.4);            // standing collar
         oval(mx - 5.2, -91.6 + bob, 1.1, 1.8, SKIN_D); oval(mx + 5.2, -91.6 + bob, 1.1, 1.8, SKIN_D);       // ears
         ctx.beginPath();
         ctx.moveTo(mx - 3.4, -86.6 + bob);
