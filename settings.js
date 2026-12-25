@@ -1,4 +1,4 @@
-/* Settings section of the admin dashboard: booking limits, blackout dates, events and gallery photos.
+/* The owner's sections of the admin dashboard: events, gallery photos, and settings (booking limits, blackout dates).
    Only owner accounts can change these; the database enforces that. */
 (() => {
   'use strict';
@@ -104,9 +104,13 @@
   }
 
   /* ---------- tabs ---------- */
-  const LOADERS = { limits: loadLimits, closed: loadClosed, events: loadEvents, photos: loadPhotos };
+  const LOADERS = { limits: loadLimits, closed: loadClosed };
+  let view = 'settings';
+  /* next is a menu section (events, gallery, settings) or a tab inside settings; nothing means reload */
   function show(next) {
-    tab = next || tab;
+    if (next in LOADERS) { view = 'settings'; tab = next; } else view = next || view;
+    if (view === 'events') { loadEvents(); return; }
+    if (view === 'gallery') { loadPhotos(); return; }
     $$('[data-set]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.set === tab)));
     Object.keys(LOADERS).forEach(k => { $('#s-' + k).hidden = k !== tab; });
     LOADERS[tab]();
@@ -182,7 +186,7 @@
       loadPhotos();
     });
 
-    $('#v-settings').addEventListener('click', async e => {
+    $('.content').addEventListener('click', async e => {
       const edit = e.target.closest('[data-edit]');
       if (edit) { eventForm(events.find(x => x.id === edit.dataset.edit)); return; }
       const b = e.target.closest('[data-del]');
