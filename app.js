@@ -394,7 +394,7 @@
         stroke([mx - 3.6, -97.4 + bob, mx - .5, -99.4 + bob, mx + 3, -98 + bob], 'rgba(255,214,150,.38)', .7);
       }
 
-      /* ----- her: long hair, fitted dress that flares, heels ----- */
+      /* ----- her: flower braid, fitted dress that flares, heels ----- */
       {
         const t = ph + .5, hip = -42 + bob;
         const flow = RM ? 0 : Math.sin(t) * 2.2;
@@ -444,20 +444,44 @@
         /* neck and hair */
         limb([wx, -78 + bob, 3.8], [wx, -80 + bob, 3.5], [wx, -83 + bob, 3.5], SKIN, null);
         const lag = RM ? 0 : Math.sin(t - .6) * 1.7;
+        /* hair drawn back from the head into the braid */
         ctx.beginPath();
         ctx.moveTo(wx, -94.6 + bob);
-        ctx.bezierCurveTo(wx - 6.2, -94.6 + bob, wx - 6.6, -86 + bob, wx - 6.2, -80 + bob);
-        ctx.bezierCurveTo(wx - 6, -73 + bob, wx - 8.6 + lag, -68 + bob, wx - 6.6 + lag, -62.5 + bob);
-        ctx.quadraticCurveTo(wx - 3.6 + lag, -64.6 + bob, wx - 2 + lag, -59.8 + bob);
-        ctx.quadraticCurveTo(wx + .6 + lag, -63 + bob, wx + 3.4 + lag, -60.6 + bob);
-        ctx.quadraticCurveTo(wx + 4.6 + lag, -64 + bob, wx + 7 + lag, -63.4 + bob);
-        ctx.bezierCurveTo(wx + 8.8 + lag, -69 + bob, wx + 6, -73 + bob, wx + 6.2, -80 + bob);
-        ctx.bezierCurveTo(wx + 6.6, -86 + bob, wx + 6.2, -94.6 + bob, wx, -94.6 + bob);
+        ctx.bezierCurveTo(wx - 6.4, -94.6 + bob, wx - 6.8, -86 + bob, wx - 5.6, -81.5 + bob);
+        ctx.quadraticCurveTo(wx - 4, -77.4 + bob, wx - 2.6, -77 + bob);
+        ctx.lineTo(wx + 2.6, -77 + bob);
+        ctx.quadraticCurveTo(wx + 4, -77.4 + bob, wx + 5.6, -81.5 + bob);
+        ctx.bezierCurveTo(wx + 6.8, -86 + bob, wx + 6.4, -94.6 + bob, wx, -94.6 + bob);
         ctx.closePath(); ctx.fillStyle = shade(wx - 7, wx + 7, HAIR, '#43190F'); ctx.fill(); edge();
         stroke([wx - 3.8, -91.6 + bob, wx - .4, -94 + bob, wx + 3.4, -92.2 + bob], 'rgba(255,214,150,.45)', .8);
-        stroke([wx - 2.6, -88 + bob, wx - 4.6 + lag * .5, -76 + bob, wx - 3 + lag, -64 + bob], 'rgba(205,128,82,.45)', .6);
-        stroke([wx + 1.4, -90 + bob, wx + 4 + lag * .5, -77 + bob, wx + 2.4 + lag, -63 + bob], 'rgba(205,128,82,.4)', .6);
-        stroke([wx - .4, -86 + bob, wx - .8 + lag * .5, -74 + bob, wx + lag, -62 + bob], 'rgba(120,60,36,.5)', .5);
+        [-4.2, -1.6, 1.6, 4.2].forEach(k => stroke([wx + k, -90.5 + bob, wx + k * 1.05, -83 + bob, wx + k * .25, -77.5 + bob], 'rgba(205,128,82,.4)', .5));
+        /* the braid: crossed locks that get smaller towards the tip and swing as she walks */
+        const N = 13, top = -77.4 + bob, step = 3.15;
+        const at = i => wx + lag * Math.pow(i / N, 1.6);
+        for (let i = 0; i < N; i++) {
+          const size = 1 - i / N * .45, cx = at(i), cy = top + i * step;
+          [-1, 1].forEach(side => {
+            const ox = cx + side * 1.7 * size, oy = cy + (side > 0 ? 1.5 : 0);
+            oval(ox, oy, 2.9 * size, 2.05 * size, shade(ox - 3 * size, ox + 3 * size, '#220B06', '#57200F'), side * .72);
+            stroke([ox - side * 1.8 * size, oy - 1.1 * size, ox, oy - .5 * size, ox + side * 1.3 * size, oy + .9 * size], 'rgba(214,138,88,.6)', .45);
+          });
+        }
+        /* jasmine and small roses woven in */
+        [[1, -2.2, 'w'], [3, 2.1, 'r'], [5, -1.6, 'w'], [7, 1.8, 'w'], [9, -1.4, 'r'], [11, 1, 'w']].forEach(([i, dx, kind]) => {
+          const fx = at(i) + dx, fy = top + i * step + 1;
+          if (kind === 'r') { oval(fx, fy, 1.5, 1.5, '#C8323B'); oval(fx - .2, fy - .2, .65, .65, '#F08A86'); return; }
+          for (let k = 0; k < 5; k++) oval(fx + Math.cos(k * 1.2566) * .95, fy + Math.sin(k * 1.2566) * .95, .72, .72, '#FFFDF2');
+          oval(fx, fy, .5, .5, '#F2B33D');
+        });
+        /* ribbon and the loose end */
+        const tx = at(N), ty = top + N * step;
+        ctx.beginPath();
+        ctx.moveTo(tx - 1.6, ty);
+        ctx.quadraticCurveTo(tx - 2.8 + lag * .5, ty + 4, tx - 1.4 + lag * .8, ty + 7.4);
+        ctx.quadraticCurveTo(tx + .2 + lag * .6, ty + 4.6, tx + 1.8 + lag * .7, ty + 6.4);
+        ctx.quadraticCurveTo(tx + 2.4, ty + 3, tx + 1.6, ty);
+        ctx.closePath(); ctx.fillStyle = shade(tx - 3, tx + 3, HAIR, '#43190F'); ctx.fill();
+        stroke([tx - 1.9, ty + .2, tx, ty + 1, tx + 1.9, ty + .2], '#C8323B', 1.5);
         oval(wx + 4.6, -90 + bob, 1.3, 1.3, '#FFF3A8'); oval(wx + 4.6, -90 + bob, .55, .55, '#8E1F24');   // flower clip
       }
       oval(hand[0], hand[1] + 1.1, 2, 2.1, SKIN);                                                        // clasped hands
