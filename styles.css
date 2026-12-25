@@ -550,3 +550,7 @@ html.login-on .nav>.nav-acct+.btn{margin-left:0}
   .nav>.btn{margin-left:auto}
 }
 @media (max-width:360px){.logo{height:34px}}
+
+/* staff shortcut to the admin page */
+.footer .admin-btn{align-self:center;margin-left:auto;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1.5px solid rgba(255,248,202,.5);font:600 .72rem var(--sans);letter-spacing:.16em;text-transform:uppercase;text-decoration:none}
+.footer .admin-btn:hover{background:var(--lemon);color:var(--ink);text-decoration:none}
