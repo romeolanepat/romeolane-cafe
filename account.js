@@ -10,20 +10,17 @@
   (async () => {
     if (!A.sb) { $('#bookings').innerHTML = '<p class="err">Accounts are unavailable right now.</p>'; return; }
     const user = await A.requireUser('account.html'); if (!user) return;
-    const { data: prof } = await A.sb.from('profiles').select('full_name, phone, email').eq('id', user.id).maybeSingle();
+    const { data: prof } = await A.sb.from('profiles').select('full_name, phone').eq('id', user.id).maybeSingle();
     const name = (prof && prof.full_name) || '';
     $('#hello').textContent = name ? `Hello, ${name.split(' ')[0]}.` : 'Hello.';
-    const phone = (prof && prof.phone) || (user.phone ? '+' + user.phone : '');
-    $('#who').textContent = phone;
-    $('#pName').value = name; $('#pPhone').textContent = phone || '-'; $('#pEmail').value = (prof && prof.email) || '';
+    $('#who').textContent = user.email;
+    $('#pName').value = name; $('#pPhone').value = (prof && prof.phone) || '';
     if (await A.isOwner()) $('#dashLink').hidden = false;
 
     $('#signOut').addEventListener('click', async () => { await A.sb.auth.signOut(); location.href = 'index.html'; });
     $('#profile').addEventListener('submit', async e => {
       e.preventDefault(); $('#errP').textContent = ''; $('#okP').textContent = '';
-      const em = $('#pEmail').value.trim().toLowerCase();
-      if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $('#errP').textContent = 'That email does not look right.'; return; }
-      const { error } = await A.sb.from('profiles').update({ full_name: $('#pName').value.trim() || null, email: em || null }).eq('id', user.id);
+      const { error } = await A.sb.from('profiles').update({ full_name: $('#pName').value.trim() || null, phone: $('#pPhone').value.trim() || null }).eq('id', user.id);
       if (error) $('#errP').textContent = 'Could not save. Please try again.'; else $('#okP').textContent = 'Saved.';
     });
 

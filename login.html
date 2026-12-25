@@ -49,38 +49,38 @@
   <div class="wrap auth-wrap">
     <div class="auth-intro">
       <p class="kicker dark" data-reveal>Your account</p>
-      <h1 class="big" data-split>Welcome to the lane.</h1>
-      <p class="lead" data-reveal>Use your phone number. We text you a code, and that is all it takes. No password to remember.</p>
+      <h1 class="big" data-split>Welcome back to the lane.</h1>
+      <p class="lead" data-reveal>Create an account to book faster and see your reservations in one place.</p>
     </div>
     <div class="auth-card" data-reveal>
       <div class="tabs2" role="tablist" aria-label="Account">
-        <button type="button" role="tab" id="tabIn" aria-selected="true">Sign in</button>
-        <button type="button" role="tab" id="tabUp" aria-selected="false">Create account</button>
+        <button type="button" role="tab" id="tabIn" aria-selected="true" aria-controls="formIn">Sign in</button>
+        <button type="button" role="tab" id="tabUp" aria-selected="false" aria-controls="formUp">Create account</button>
       </div>
       <p class="notice" id="notice" role="status" hidden></p>
 
-      <form id="formPhone" class="auth-form" novalidate>
-        <div class="field" data-up hidden><label for="upName">Name <em>(optional)</em></label><input id="upName" type="text" autocomplete="name" maxlength="100"></div>
-        <div class="field">
-          <label for="phone">Mobile number</label>
-          <div class="phone">
-            <span class="cc">+91</span>
-            <input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" aria-label="10-digit Indian mobile number" maxlength="16" required>
-          </div>
-        </div>
-        <div class="field" data-up hidden><label for="upEmail">Email <em>(optional)</em></label><input id="upEmail" type="email" autocomplete="email" placeholder="For booking confirmations"></div>
-        <p class="err" id="errPhone" role="alert"></p>
-        <button class="btn btn-solid" type="submit" id="sendBtn">Send code</button>
-        <p class="hint" id="why">We will text a 6-digit code to this number.</p>
+      <form id="formIn" class="auth-form" novalidate>
+        <div class="field"><label for="inEmail">Email</label><input id="inEmail" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="inPass">Password</label><input id="inPass" type="password" autocomplete="current-password" required></div>
+        <p class="err" id="errIn" role="alert"></p>
+        <button class="btn btn-solid" type="submit">Sign in</button>
+        <button class="linklike" type="button" id="forgot">Forgot your password?</button>
       </form>
 
-      <form id="formCode" class="auth-form" hidden novalidate>
-        <p class="lead sm" id="codeTo"></p>
-        <p class="hint" id="expiry"></p>
-        <div class="field"><label for="otp">6-digit code</label><input id="otp" class="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-describedby="errCode"></div>
-        <p class="err" id="errCode" role="alert"></p>
-        <button class="btn btn-solid" type="submit" id="verifyBtn">Verify and continue</button>
-        <div class="code-links"><button class="linklike" type="button" id="resend" disabled>Resend code</button><button class="linklike" type="button" id="change">Change number</button></div>
+      <form id="formUp" class="auth-form" hidden novalidate>
+        <div class="field"><label for="upName">Full name</label><input id="upName" type="text" autocomplete="name" required></div>
+        <div class="field"><label for="upPhone">Phone <em>(optional)</em></label><input id="upPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91"></div>
+        <div class="field"><label for="upEmail">Email</label><input id="upEmail" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="upPass">Create a password</label><input id="upPass" type="password" autocomplete="new-password" minlength="8" required><p class="hint">At least 8 characters.</p></div>
+        <p class="err" id="errUp" role="alert"></p>
+        <button class="btn btn-solid" type="submit">Create account</button>
+      </form>
+
+      <form id="formNew" class="auth-form" hidden novalidate>
+        <p class="lead sm">Choose a new password.</p>
+        <div class="field"><label for="newPass">New password</label><input id="newPass" type="password" autocomplete="new-password" minlength="8" required></div>
+        <p class="err" id="errNew" role="alert"></p>
+        <button class="btn btn-solid" type="submit">Save password</button>
       </form>
     </div>
   </div>
