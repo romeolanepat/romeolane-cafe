@@ -3,31 +3,22 @@
 The site is plain HTML, CSS and JavaScript. The database, logins, photo storage and email alerts run on Supabase
 (project `gkbrxrcspzavnxzfbmpk`, Mumbai). Everything below is a one-time job for the owner.
 
-## 1. Phone login (one-time code, no passwords)
-Everyone signs in the same way: mobile number, then a 6-digit code by SMS. Email is an optional contact detail and is never used to sign in.
-
+## 1. Email and password login (current)
 In Supabase (Dashboard → Authentication):
-1. **Sign In / Providers → Phone**: turn it **on**.
-2. **Sign In / Providers → Email**: turn it **off**, so nobody can bypass the phone login. (The database also refuses any account without a phone number.)
-3. **URL Configuration → Site URL**: the live address of the website.
-4. **Rate Limits**: SMS messages per hour (default 30) can be raised once real guests arrive.
+1. **Sign In / Providers → Email**: turn it **on**, and turn **Confirm email** **off**.
+2. **URL Configuration → Site URL**: the live address of the website.
 
-### Sending the SMS
-Supabase generates and checks the code. An SMS provider has to deliver it. Pick one:
-- **MSG91 (recommended for India).** Needs an MSG91 account, a DLT-registered sender ID and an approved OTP template containing `##OTP##`
-  (DLT is required by TRAI for all SMS in India and can take a few days). Then:
-  1. Supabase → Edge Functions → Secrets: add `MSG91_AUTHKEY` and `MSG91_TEMPLATE_ID`.
-  2. Authentication → **Hooks → Send SMS** → choose the `send-sms` function. Supabase shows a secret that starts with `v1,whsec_`.
-     Add it as the secret `SEND_SMS_HOOK_SECRET`.
-- **Twilio, MessageBird or Vonage** work through Supabase's own Phone settings (Authentication → Sign In / Providers → Phone) with no hook.
-  India still requires DLT-approved templates for these.
-- **To try it before SMS is ready**: Phone settings → **Test Phone Numbers**. Add a number with a fixed code (for example `919876543210=123456`); it signs in with that code and sends no SMS.
+Before launch, set up custom SMTP (Authentication → Emails) and turn **Confirm email** back on. Until then, password
+reset emails only reach members of the Supabase project team.
+
+Phone OTP login is paused. Its code is in git history, and the `send-sms` function (MSG91) is still deployed.
 
 ## 2. Create the owner login
-1. Open the website, go to **Sign in → Create account**, and register with the owner's mobile number.
-2. Make that account the owner. In Supabase → SQL Editor run (use the number in international format without the plus):
+1. Open the website, go to **Sign in → Create account**, and register with the owner's email. Do this straight away,
+   while email confirmation is off.
+2. Make that account the owner. In Supabase → SQL Editor run:
    ```sql
-   insert into public.owners (user_id) select id from auth.users where phone = '919876543210';
+   insert into public.owners (user_id) select id from auth.users where email = 'owner@example.com';
    ```
 3. Sign in again. The nav shows **Dashboard**, which opens `admin.html`.
 

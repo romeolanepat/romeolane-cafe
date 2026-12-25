@@ -5,7 +5,7 @@
   const A = window.RLauth, C = window.RL_CONFIG;
   const state = { date: '', time: '', guests: 2, occasion: '', floor: 'No preference' };
   const full = new Set(), closed = new Set(), fullSlots = new Map();   // fully booked days, blackout days, full slots per day
-  let eventId = null, eventTitle = '', profileHasEmail = true, userId = null;
+  let eventId = null, eventTitle = '';
   const istToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const addDays = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
   const dateEl = $('#date');
@@ -104,9 +104,9 @@
     if (!A.sb) return; const u = await A.getUser();
     if (!u) return;
     $('#acctNote').hidden = true;
-    const { data } = await A.sb.from('profiles').select('full_name, phone, email').eq('id', u.id).maybeSingle();
-    if (data) { if (!$('#name').value) $('#name').value = data.full_name || ''; if (!$('#phone').value) $('#phone').value = data.phone || (u.phone ? '+' + u.phone : ''); if (!$('#email').value) $('#email').value = data.email || ''; }
-    profileHasEmail = !!(data && data.email); userId = u.id;
+    const { data } = await A.sb.from('profiles').select('full_name, phone').eq('id', u.id).maybeSingle();
+    if (data) { if (!$('#name').value) $('#name').value = data.full_name || ''; if (!$('#phone').value) $('#phone').value = data.phone || ''; }
+    if (!$('#email').value) $('#email').value = u.email || '';
     paint();
   })();
 
@@ -143,7 +143,6 @@
       else err('errForm', 'We could not save your request. Please try again, or message us on WhatsApp.');
       return;
     }
-    if (userId && !profileHasEmail) A.sb.from('profiles').update({ email: $('#email').value.trim().toLowerCase() }).eq('id', userId).then(() => {});   // remember it for next time
     const text = 'Hi Romeo Lane Patna, I have just requested a table on your website.\n' + summary();
     $('#msg').textContent = summary(); $('#waLink').href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(text)}`;
     $('#acctBtn').hidden = !(await A.getUser());

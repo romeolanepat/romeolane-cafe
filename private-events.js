@@ -14,8 +14,9 @@
   $('#edate').min = today;
   (async () => {   // prefill for signed-in guests
     if (!A.sb) return; const u = await A.getUser(); if (!u) return;
-    const { data } = await A.sb.from('profiles').select('full_name, phone, email').eq('id', u.id).maybeSingle();
-    if (data) { $('#peName').value = data.full_name || ''; $('#pePhone').value = data.phone || (u.phone ? '+' + u.phone : ''); $('#peEmail').value = data.email || ''; }
+    const { data } = await A.sb.from('profiles').select('full_name, phone').eq('id', u.id).maybeSingle();
+    if (data) { $('#peName').value = data.full_name || ''; $('#pePhone').value = data.phone || ''; }
+    $('#peEmail').value = u.email || '';
   })();
   $('#peForm').addEventListener('submit', async e => {
     e.preventDefault();
