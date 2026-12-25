@@ -533,3 +533,20 @@ select:focus{outline:2px solid var(--rose);outline-offset:2px}
 
 /* sign-in links stay hidden unless config.js turns login on */
 html:not(.login-on) :is(.nav-acct,#sheetAcct,#acctNote,#acctBtn){display:none!important}
+
+/* logo, centred in the header. It is painted with the header's text colour, so it works on dark and light */
+.nav{padding-top:9px;padding-bottom:9px;min-height:92px}
+.brand{position:absolute;left:50%;transform:translateX(-50%);line-height:0}
+.logo{display:block;height:74px;aspect-ratio:449/320;background:currentColor;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat}
+.nav nav{margin-left:0;margin-right:auto}
+.nav>.btn{margin-left:auto}
+.nav>.nav-acct{margin-left:auto}
+html.login-on .nav>.nav-acct+.btn{margin-left:0}
+@media (min-width:901px) and (max-width:1200px){.nav nav{gap:14px;font-size:.68rem;letter-spacing:.08em}}
+@media (max-width:900px){
+  .nav{min-height:0}
+  .nav-burger{order:-1;margin:0 auto 0 -8px}
+  .logo{height:42px;aspect-ratio:755/272;-webkit-mask-image:url(logo-word.png);mask-image:url(logo-word.png)}
+  .nav>.btn{margin-left:auto}
+}
+@media (max-width:360px){.logo{height:34px}}

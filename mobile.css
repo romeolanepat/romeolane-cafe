@@ -6,7 +6,7 @@
 html{-webkit-tap-highlight-color:transparent;background:var(--lemon)}
 a,button,summary,[role=button],input,select,textarea,label{touch-action:manipulation}
 button,.btn{-webkit-appearance:none;appearance:none}
-.nav{padding-top:calc(16px + env(safe-area-inset-top));padding-left:max(clamp(18px,4vw,48px),env(safe-area-inset-left));padding-right:max(clamp(18px,4vw,48px),env(safe-area-inset-right))}
+.nav{padding-top:calc(9px + env(safe-area-inset-top));padding-left:max(clamp(18px,4vw,48px),env(safe-area-inset-left));padding-right:max(clamp(18px,4vw,48px),env(safe-area-inset-right))}
 .footer{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 .nav-burger,.sheet{display:none}
 html.menu-open,html.menu-open body{overflow:hidden}
