@@ -50,15 +50,16 @@
   }
 
   /* ---------- drawing ---------- */
-  const TITLES = { today: 'Today', bookings: 'Bookings', enquiries: 'Event enquiries' };
+  const TITLES = { today: 'Today', bookings: 'Bookings', enquiries: 'Event enquiries', settings: 'Settings' };
 
   function draw() {
     const fresh = enquiries.filter(x => x.status === 'new').length;
     $('#badge').hidden = !fresh; $('#badge').textContent = fresh;
     $('#title').textContent = TITLES[view];
     $$('[data-view]').forEach(b => { if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    ['today', 'bookings', 'enquiries'].forEach(v => { $('#v-' + v).hidden = v !== view; });
-    ({ today: drawToday, bookings: drawBookings, enquiries: drawEnquiries })[view]();
+    ['today', 'bookings', 'enquiries', 'settings'].forEach(v => { $('#v-' + v).hidden = v !== view; });
+    /* settings is not redrawn by the minute timer, so half-typed forms are left alone */
+    ({ today: drawToday, bookings: drawBookings, enquiries: drawEnquiries, settings: () => { $('#sub').textContent = 'Changes appear on the website straight away'; } })[view]();
     if (open) drawPanel();
   }
 
@@ -161,6 +162,10 @@
     $('#gate').hidden = staff; $('#app').hidden = !staff;
     if (!staff) { bookings = []; enquiries = []; open = null; $('#panel').close(); ['#todayList', '#nextList', '#bookingList', '#enquiryList', '#panelBody'].forEach(s => { $(s).innerHTML = ''; }); return; }
     $('#email').textContent = session.user.email;
+    const owner = await sb.rpc('is_owner');           // only owners get the Settings section
+    const isOwner = !owner.error && owner.data === true;
+    $('#navSettings').hidden = !isOwner;
+    if (isOwner) window.RLsettings.start(sb); else if (view === 'settings') view = 'today';
     await load();
     timer = setInterval(load, 60000);                // new bookings appear by themselves
   }
@@ -173,7 +178,7 @@
     show(data.session);
   });
   $('#out').addEventListener('click', async () => { await sb.auth.signOut(); show(null); });
-  $('#nav').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) { view = b.dataset.view; draw(); } });
+  $('#nav').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; view = b.dataset.view; draw(); if (view === 'settings') window.RLsettings.show(); });
   $('#q').addEventListener('input', draw);
   $('#when').addEventListener('change', () => { $('#day').value = ''; draw(); });
   $('#day').addEventListener('change', draw);

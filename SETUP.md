@@ -66,3 +66,5 @@ auto confirm), then in SQL Editor:
 insert into public.staff (user_id, note) select id, 'reception' from auth.users where email = 'desk@example.com';
 ```
 Remove access by deleting that row. Keep "Allow new users to sign up" off.
+The **Settings** section (booking limits, blackout dates, events, gallery photos) shows only for owner accounts:
+`insert into public.owners (user_id) select id from auth.users where email = 'owner@example.com';`
