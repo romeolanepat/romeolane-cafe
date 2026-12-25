@@ -530,3 +530,6 @@ select:focus{outline:2px solid var(--rose);outline-offset:2px}
 .linklike:disabled{opacity:.5;text-decoration:none;cursor:default}
 .static{font-family:var(--serif);font-size:1.5rem}
 .field[hidden]{display:none}
+
+/* sign-in links stay hidden unless config.js turns login on */
+html:not(.login-on) :is(.nav-acct,#sheetAcct,#acctNote,#acctBtn){display:none!important}
