@@ -30,7 +30,9 @@
       <button type="button" data-view="today" aria-current="page">Today</button>
       <button type="button" data-view="bookings">Bookings</button>
       <button type="button" data-view="enquiries">Enquiries <b class="badge" id="badge" hidden></b></button>
-      <button type="button" data-view="settings" id="navSettings" hidden>Settings</button>
+      <button type="button" data-view="events" data-owner hidden>Events</button>
+      <button type="button" data-view="gallery" data-owner hidden>Gallery</button>
+      <button type="button" data-view="settings" data-owner hidden>Settings</button>
     </nav>
     <div class="me"><span id="email"></span><button type="button" class="link" id="out">Sign out</button></div>
   </aside>
@@ -66,12 +68,41 @@
       <div class="card flush" id="enquiryList"></div>
     </section>
 
+    <section id="v-events" hidden>
+      <div class="stack">
+        <div><button class="btn primary" type="button" id="newEvent">Add event</button><p class="note" id="eventMsg" role="status"></p></div>
+        <form class="card form" id="eventForm" hidden novalidate>
+          <h2 id="eventHeading">New event</h2>
+          <label>Type<select id="evKind"><option value="event">Event</option><option value="offer">Offer</option></select></label>
+          <label class="grow">Title<input type="text" id="evTitle" maxlength="120" required></label>
+          <label class="full">Description<textarea id="evDesc" rows="3" maxlength="600"></textarea></label>
+          <label>Starts<input type="datetime-local" id="evStart"></label>
+          <label>Ends<input type="datetime-local" id="evEnd"></label>
+          <label class="grow">Poster (optional)<input type="file" id="evImg" accept="image/*"></label>
+          <label class="check full"><input type="checkbox" id="evShow"> Show on the website</label>
+          <button class="btn primary" type="submit" id="evSave">Save event</button><button class="btn" type="button" id="evCancel">Cancel</button>
+        </form>
+        <div class="card flush" id="eventList"></div>
+      </div>
+    </section>
+
+    <section id="v-gallery" hidden>
+      <div class="stack">
+        <form class="card form" id="photoForm" novalidate>
+          <h2>Add photos to the website gallery</h2>
+          <label>Category<select id="phCat"><option value="food">Food</option><option value="interiors">Interiors</option><option value="events">Events</option></select></label>
+          <label class="grow">Short description<input type="text" id="phCap" maxlength="200" placeholder="For example: Paneer tikka on a brass plate"></label>
+          <label class="full">Photos<input type="file" id="phFiles" accept="image/jpeg,image/png,image/webp" multiple></label>
+          <button class="btn primary" type="submit" id="phSave">Upload</button><p class="note" id="photoMsg" role="status"></p>
+        </form>
+        <div class="card photos" id="photoList"></div>
+      </div>
+    </section>
+
     <section id="v-settings" hidden>
       <div class="tabs" id="setTabs" role="tablist">
         <button type="button" role="tab" data-set="limits">Booking limits</button>
         <button type="button" role="tab" data-set="closed">Blackout dates</button>
-        <button type="button" role="tab" data-set="events">Events</button>
-        <button type="button" role="tab" data-set="photos">Gallery photos</button>
       </div>
 
       <div id="s-limits" class="stack">
@@ -100,33 +131,6 @@
           <button class="btn primary" type="submit">Close date</button><p class="note" id="closedMsg" role="status"></p>
         </form>
         <div class="card flush" id="closedList"></div>
-      </div>
-
-      <div id="s-events" class="stack" hidden>
-        <div><button class="btn primary" type="button" id="newEvent">Add event</button><p class="note" id="eventMsg" role="status"></p></div>
-        <form class="card form" id="eventForm" hidden novalidate>
-          <h2 id="eventHeading">New event</h2>
-          <label>Type<select id="evKind"><option value="event">Event</option><option value="offer">Offer</option></select></label>
-          <label class="grow">Title<input type="text" id="evTitle" maxlength="120" required></label>
-          <label class="full">Description<textarea id="evDesc" rows="3" maxlength="600"></textarea></label>
-          <label>Starts<input type="datetime-local" id="evStart"></label>
-          <label>Ends<input type="datetime-local" id="evEnd"></label>
-          <label class="grow">Poster (optional)<input type="file" id="evImg" accept="image/*"></label>
-          <label class="check full"><input type="checkbox" id="evShow"> Show on the website</label>
-          <button class="btn primary" type="submit" id="evSave">Save event</button><button class="btn" type="button" id="evCancel">Cancel</button>
-        </form>
-        <div class="card flush" id="eventList"></div>
-      </div>
-
-      <div id="s-photos" class="stack" hidden>
-        <form class="card form" id="photoForm" novalidate>
-          <h2>Add photos to the website gallery</h2>
-          <label>Category<select id="phCat"><option value="food">Food</option><option value="interiors">Interiors</option><option value="events">Events</option></select></label>
-          <label class="grow">Short description<input type="text" id="phCap" maxlength="200" placeholder="For example: Paneer tikka on a brass plate"></label>
-          <label class="full">Photos<input type="file" id="phFiles" accept="image/jpeg,image/png,image/webp" multiple></label>
-          <button class="btn primary" type="submit" id="phSave">Upload</button><p class="note" id="photoMsg" role="status"></p>
-        </form>
-        <div class="card photos" id="photoList"></div>
       </div>
     </section>
   </main>
