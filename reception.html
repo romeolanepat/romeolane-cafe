@@ -4,72 +4,71 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Reception — Romeo Lane Patna</title>
+<title>Admin — Romeo Lane Patna</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="styles.css">
-<style>
-  body{background:var(--lemon);color:var(--ink);font-family:var(--sans)}
-  .rc-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px clamp(14px,3vw,32px);border-bottom:1.5px solid var(--ink)}
-  .rc-top h1{font:400 1.6rem var(--serif)}
-  main{padding:18px clamp(14px,3vw,32px) 60px}
-  .rc-login{max-width:24rem;margin:8vh auto}
-  .rc-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-  .rc-bar input{font:500 .95rem var(--sans);padding:.6em .8em;border:1.5px solid var(--ink);background:transparent;min-height:44px}
-  .rc-sum{margin:0 0 14px;font-weight:600}
-  .rc-scroll{overflow-x:auto;border:1.5px solid var(--ink)}
-  table{width:100%;border-collapse:collapse;font-size:.92rem}
-  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid rgba(45,18,13,.2);vertical-align:top}
-  th{font:600 .68rem var(--sans);letter-spacing:.16em;text-transform:uppercase;background:var(--blue);white-space:nowrap}
-  tr.rc-day td{background:rgba(107,11,12,.08);font-weight:600}
-  tr.rc-off td{opacity:.55}
-  td.nowrap{white-space:nowrap}
-  td .st{display:inline-block;white-space:nowrap}
-  .rc-act{display:flex;gap:6px}
-  .rc-act button{font:600 .78rem var(--sans);padding:.45em .8em;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;min-height:36px;white-space:nowrap}
-  .rc-act button:hover{background:var(--blue)}
-  [hidden]{display:none!important}
-  @media print{.rc-top button,.rc-bar,.rc-act,.chips{display:none!important}.rc-scroll{border:0}body{background:#fff}}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="reception.css">
 </head>
 <body>
-<header class="rc-top">
-  <h1>Romeo Lane · Reception</h1>
-  <div class="rc-bar" id="who" hidden style="margin:0"><span id="email"></span><button class="chip" type="button" id="out">Sign out</button></div>
-</header>
-<main>
-  <section class="rc-login auth-card" id="gate" hidden>
-    <form id="login" class="auth-form" novalidate>
-      <div class="field"><label for="em">Staff email</label><input id="em" type="email" autocomplete="username" required></div>
-      <div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
-      <p class="err" id="err" role="alert"></p>
-      <button class="btn btn-solid" type="submit">Sign in</button>
-    </form>
-  </section>
 
-  <section id="app" hidden>
-    <div class="chips rc-bar" id="tabs">
-      <button class="chip" type="button" data-tab="bookings" aria-pressed="true">Table bookings</button>
-      <button class="chip" type="button" data-tab="enquiries" aria-pressed="false">Event enquiries <span id="newN"></span></button>
-    </div>
-    <div class="rc-bar" id="filters">
-      <div class="chips" id="when">
-        <button class="chip" type="button" data-when="today" aria-pressed="false">Today</button>
-        <button class="chip" type="button" data-when="upcoming" aria-pressed="true">Upcoming</button>
-        <button class="chip" type="button" data-when="past" aria-pressed="false">Past</button>
-        <button class="chip" type="button" data-when="all" aria-pressed="false">All</button>
-      </div>
-      <input type="date" id="day" aria-label="Show one day">
-    </div>
-    <div class="rc-bar">
-      <input type="search" id="q" placeholder="Search name or phone" aria-label="Search name or phone">
-      <button class="chip" type="button" id="reload">Refresh</button>
-      <button class="chip" type="button" id="csv">Download Excel (CSV)</button>
-      <button class="chip" type="button" id="print">Print</button>
-    </div>
-    <p class="rc-sum" id="sum" role="status"></p>
-    <div class="rc-scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
-  </section>
+<main class="signin" id="gate" hidden>
+  <form class="card" id="login" novalidate>
+    <span class="logo dark" role="img" aria-label="Romeo Lane"></span>
+    <h1>Admin sign in</h1>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+    <p class="error" id="err" role="alert"></p>
+    <button class="btn primary" type="submit">Sign in</button>
+  </form>
 </main>
+
+<div class="shell" id="app" hidden>
+  <aside class="side">
+    <span class="logo" role="img" aria-label="Romeo Lane"></span>
+    <nav id="nav" aria-label="Admin">
+      <button type="button" data-view="today" aria-current="page">Today</button>
+      <button type="button" data-view="bookings">Bookings</button>
+      <button type="button" data-view="enquiries">Enquiries <b class="badge" id="badge" hidden></b></button>
+    </nav>
+    <div class="me"><span id="email"></span><button type="button" class="link" id="out">Sign out</button></div>
+  </aside>
+
+  <main class="content">
+    <header class="head">
+      <div><h1 id="title">Today</h1><p class="muted" id="sub"></p></div>
+      <p class="muted small" id="updated" role="status"></p>
+    </header>
+
+    <section id="v-today">
+      <div class="stats" id="stats"></div>
+      <div class="cols">
+        <div class="card flush"><h2>Today’s guests</h2><div id="todayList"></div></div>
+        <div class="card"><h2>Next 7 days</h2><ul class="week" id="week"></ul></div>
+      </div>
+    </section>
+
+    <section id="v-bookings" hidden>
+      <div class="toolbar">
+        <input type="search" id="q" placeholder="Search name or phone" aria-label="Search name or phone">
+        <select id="when" aria-label="Which bookings"><option value="upcoming">Upcoming</option><option value="pending">Waiting to confirm</option><option value="past">Past</option><option value="all">All</option></select>
+        <input type="date" id="day" aria-label="Pick a date">
+        <button type="button" class="link" id="csv">Export to Excel</button>
+      </div>
+      <div class="card flush" id="bookingList"></div>
+    </section>
+
+    <section id="v-enquiries" hidden>
+      <div class="card flush" id="enquiryList"></div>
+    </section>
+  </main>
+</div>
+
+<dialog class="panel" id="panel" aria-labelledby="pName">
+  <button type="button" class="close" id="close" aria-label="Close">×</button>
+  <div id="panelBody"></div>
+</dialog>
+
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script defer src="config.js"></script>
 <script defer src="reception.js"></script>
