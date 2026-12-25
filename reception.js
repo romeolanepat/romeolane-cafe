@@ -62,8 +62,8 @@
     if (open) drawPanel();
   }
 
-  const row = b => `<div class="row is-${esc(b.status)}" data-kind="b" data-id="${esc(b.id)}">
-    <strong>${esc(fmtTime(b.booking_time))}</strong>
+  const row = (b, dated) => `<div class="row is-${esc(b.status)}" data-kind="b" data-id="${esc(b.id)}">
+    <strong>${dated === true ? esc(onDay(b.booking_date, { day: 'numeric', month: 'short' })) + '<br>' : ''}${esc(fmtTime(b.booking_time))}</strong>
     <div class="two"><button type="button" class="name">${esc(b.name)}</button><span class="muted small">${esc(b.phone)}</span></div>
     <span>${people(b.party_size)}</span>
     <span class="two muted extra">${esc([b.floor_pref === 'No preference' ? '' : b.floor_pref, b.occasion, b.events && b.events.title, b.notes].filter(Boolean).join(' · '))}</span>
@@ -74,14 +74,17 @@
   function drawToday() {
     const t = today(), live = bookings.filter(b => b.status !== 'cancelled');
     const here = live.filter(b => b.booking_date === t);
+    const later = live.filter(b => b.booking_date > t);
     const waiting = live.filter(b => b.status === 'pending' && b.booking_date >= t);
     const fresh = enquiries.filter(x => x.status === 'new').length;
     $('#sub').textContent = onDay(t, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     const stat = (n, label, attrs, alert) => `<${attrs ? 'button type="button" ' + attrs : 'div'} class="stat${alert ? ' alert' : ''}"><b>${n}</b><span>${label}</span></${attrs ? 'button' : 'div'}>`;
-    $('#stats').innerHTML = stat(here.length, 'Bookings today') + stat(sum(here), 'Guests expected today')
+    $('#stats').innerHTML = stat(here.length, `Bookings today · ${people(sum(here))}`)
+      + stat(later.length, `Upcoming bookings · ${people(sum(later))}`, 'data-go="bookings"')
       + stat(waiting.length, 'Waiting for confirmation', 'data-go="bookings" data-when="pending"', waiting.length > 0)
       + stat(fresh, 'New event enquiries', 'data-go="enquiries"', fresh > 0);
-    $('#todayList').innerHTML = here.length ? here.map(row).join('') : '<p class="empty">No bookings for today yet.</p>';
+    $('#todayList').innerHTML = here.length ? here.map(b => row(b)).join('') : '<p class="empty">No bookings for today yet.</p>';
+    $('#nextList').innerHTML = later.length ? later.slice(0, 5).map(b => row(b, true)).join('') : '<p class="empty">Nothing booked for the coming days.</p>';
     const days = [...Array(7)].map((_, i) => addDays(t, i + 1)).map(d => ({ d, guests: sum(live.filter(b => b.booking_date === d)) }));
     const max = Math.max(1, ...days.map(x => x.guests));
     $('#week').innerHTML = days.map(x => `<li><button type="button" data-day="${x.d}"><span>${esc(onDay(x.d, { weekday: 'short', day: 'numeric', month: 'short' }))}</span><i style="--w:${Math.round(x.guests / max * 100)}%"></i><small>${x.guests ? people(x.guests) : '-'}</small></button></li>`).join('');
@@ -156,7 +159,7 @@
     if (session) { const { data, error } = await sb.rpc('is_staff'); staff = !error && data === true; }
     if (session && !staff) { await sb.auth.signOut(); $('#err').textContent = 'This account does not have admin access.'; }
     $('#gate').hidden = staff; $('#app').hidden = !staff;
-    if (!staff) { bookings = []; enquiries = []; open = null; $('#panel').close(); ['#todayList', '#bookingList', '#enquiryList', '#panelBody'].forEach(s => { $(s).innerHTML = ''; }); return; }
+    if (!staff) { bookings = []; enquiries = []; open = null; $('#panel').close(); ['#todayList', '#nextList', '#bookingList', '#enquiryList', '#panelBody'].forEach(s => { $(s).innerHTML = ''; }); return; }
     $('#email').textContent = session.user.email;
     await load();
     timer = setInterval(load, 60000);                // new bookings appear by themselves

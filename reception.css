@@ -51,6 +51,7 @@ button.stat:hover{border-color:var(--rose)}
 .stat span{color:var(--muted);font-size:.85rem}
 .stat.alert b{color:var(--rose)}
 .cols{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start}
+.stack{display:grid;gap:18px;min-width:0}
 .week{list-style:none;margin-top:12px;display:grid;gap:4px}
 .week button{width:100%;display:grid;grid-template-columns:94px 1fr auto;gap:10px;align-items:center;background:none;border:0;border-radius:6px;padding:7px 4px;text-align:left;font-size:.88rem}
 .week button:hover{background:var(--bg)}
