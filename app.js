@@ -298,6 +298,20 @@
     ctx.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); ctx.stroke();
   };
 
+  /* One stride of one leg, c = 0..1. The foot is planted for the first 60% and swings through for the rest.
+     z: +1 ahead of the body, -1 behind. lift: how far the knee bends and the heel comes up. swing: 0..1..0 in the air */
+  function gait(c) {
+    if (RM) return { z: 0, lift: 0, swing: 0 };
+    c -= Math.floor(c);
+    if (c < .6) { const k = c / .6, off = clamp((k - .72) / .28); return { z: 1 - 2 * k, lift: .35 * off * off, swing: 0 }; }   // heel peels off at the end
+    const k = (c - .6) / .4;
+    return { z: -1 + 2 * sm(0, 1, k), lift: .35 * (1 - k) * (1 - k) + .92 * Math.sin(Math.PI * Math.pow(k, .7)), swing: Math.sin(Math.PI * k) };
+  }
+  /* the body rises over the standing leg, twice a stride, and shifts its weight onto it */
+  const rise = c => RM ? 0 : -(1 - Math.cos(c * 12.566)) * .75;
+  const weight = c => RM ? 0 : -Math.sin(c * 6.283) * 1.25;
+  const lean = (px, py, shift, turn) => { ctx.translate(px + shift, py); ctx.rotate(turn); ctx.translate(-px, -py); };
+
   function couple(ph, x, feetY, h, alpha, night) {
     const u = h / 100;
     const SKIN = '#D9A27F', SKIN_D = '#A9705A', HAIR = '#1B0906';
@@ -310,29 +324,36 @@
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       const rim = reflect || LITE ? null : rgb([255, 232, 170], .55 + .25 * night);
       const edge = () => { if (rim) { ctx.strokeStyle = rim; ctx.lineWidth = .45; ctx.stroke(); } };
-      const bob = RM ? 0 : -Math.abs(Math.sin(ph)) * 1.2;
+      const c = ph / 6.283, cw = c + .04;                          // they walk almost in step
+      let bob = rise(c);
       const mx = -13.5, wx = 13.5;
-      const hand = [0, -47.5 + bob * .6];
+      const hand = [(weight(c) + weight(cw)) * .5, -47.5 + bob * .6];
 
       /* ----- him: white shirt, teal waistcoat, brown trousers and boots ----- */
       {
-        const t = ph, hip = -47 + bob;
-        const sway = RM ? 0 : Math.sin(t) * .7;
-        [[-3.7, 0], [3.7, Math.PI]].forEach(([off, a]) => {
-          const step = Math.sin(t + a), lift = RM ? 0 : Math.max(0, Math.cos(t + a)) * 4.2;
-          const hx = mx + off, ax = hx + step * 2.2 + off * .12, ay = -3.4 - lift;
-          const knee = [hx + step * 1.3 + off * .05, hip + 23.5 - lift * .4, 5.6];
-          limb([hx, hip, 7.8], knee, [ax, ay, 4.2], shade(hx - 4, hx + 4, '#3A2314', '#8A5A37'), rim);
-          stroke([hx + .4, hip + 6, knee[0] + .3, knee[1], ax + .2, ay - 3], 'rgba(20,5,4,.35)', .55);   // crease
-          limb([(knee[0] + ax) / 2, (knee[1] + ay) / 2, 5.6], [ax, ay - 3, 4.9], [ax, ay + 1.2, 4.6], shade(ax - 3, ax + 3, '#241208', '#5C351E'), rim);   // boot
-          stroke([(knee[0] + ax) / 2 - 2.8, (knee[1] + ay) / 2 + .6, (knee[0] + ax) / 2, (knee[1] + ay) / 2 + 1.4, (knee[0] + ax) / 2 + 2.8, (knee[1] + ay) / 2 + .6], '#A77443', 1);   // boot top
-          oval(ax, ay + 1.7, 3.1, 2.1, '#241208');
-          oval(ax, ay + 2.9, 3.2, .9, '#4A2016');                        // sole
-          oval(ax - .9, ay + 1, 1, .55, 'rgba(255,226,170,.45)', -.4);   // shine
+        const hip = -47 + bob, sx = weight(c);
+        const sway = RM ? 0 : Math.sin(c * 6.283) * .7;                          // hem of the shirt and waistcoat
+        const legs = [[-3.7, gait(c)], [3.7, gait(c + .5)]].sort((p, q) => q[1].z - p[1].z);
+        legs.forEach(([off, g]) => {
+          const hx = mx + off + sx, hy = hip + g.swing * .9;                     // the hip drops a little on the free side
+          const ax = mx + off * 1.04 - g.z * off * .05, ay = -3.4 - g.lift * 6.6 - g.z * 1.4;
+          const knee = [(hx + ax) / 2 + off * (.04 + g.swing * .14), hip + 23.4 - g.lift * 1.9 - g.z * .6, 5.6 - g.z * .25];
+          const mid = [(knee[0] + ax) / 2, (knee[1] + ay) / 2];
+          limb([hx, hy, 7.8], knee, [ax, ay, 4.2], shade(hx - 4, hx + 4, '#3A2314', '#8A5A37'), rim);
+          stroke([hx + .4, hy + 6, knee[0] + .3, knee[1], ax + .2, ay - 3], 'rgba(20,5,4,.35)', .55);   // crease
+          if (g.lift > .2) stroke([knee[0] - 2.4, knee[1] - .4, knee[0], knee[1] + .9, knee[0] + 2.4, knee[1] - .4], `rgba(20,5,4,${g.lift * .55})`, .7);   // back of the bent knee
+          limb([mid[0], mid[1], 5.6], [ax, ay - 3, 4.9], [ax, ay + 1.2, 4.6], shade(ax - 3, ax + 3, '#241208', '#5C351E'), rim);   // boot
+          stroke([mid[0] - 2.8, mid[1] + .6, mid[0], mid[1] + 1.4, mid[0] + 2.8, mid[1] + .6], '#A77443', 1);   // boot top
+          const size = 1 - g.z * .07;
+          oval(ax, ay + 1.7, 3.1 * size, 2.1 * size, '#241208');
+          oval(ax, ay + 2.9, 3.2 * size, (.9 + g.lift * 1.5) * size, '#4A2016');   // more of the sole shows as the heel comes up
+          oval(ax - .9, ay + 1, 1, .55, 'rgba(255,226,170,.45)', -.4);             // shine
         });
+        ctx.save();
+        lean(mx, hip, sx, sx * .012);
         const cloth = shade(mx - 13, mx + 13, '#BDB5A6', '#FBF6EA');
-        const swing = RM ? 0 : Math.sin(t) * 2.2;
-        /* outer arm swings, inner arm reaches for her hand */
+        const za = gait(c + .5).z;                              // the free arm moves with the opposite leg
+        /* outer arm swings from the elbow, inner arm reaches for her hand */
         const arm = (s, el, end) => {
           limb([s, -77.5 + bob, 7], [el[0], el[1], 6], [end[0], end[1], 2.6], shade(el[0] - 3.5, el[0] + 3.5, '#C2BAAB', '#F8F2E4'), rim);
           const cx = el[0] + (end[0] - el[0]) * .52, cy = el[1] + (end[1] - el[1]) * .52;
@@ -340,8 +361,9 @@
           oval(end[0], end[1] + 1.2, 1.6, 2.2, SKIN);
           oval(cx, cy, 2.7, 1.5, '#FFFDF5', Math.atan2(end[1] - el[1], end[0] - el[0]) + 1.571);   // rolled cuff
         };
-        arm(mx - 9.6, [mx - 13.4 + swing * .5, -63 + bob], [mx - 13.2 + swing * 1.5, -48.5 + bob]);
-        arm(mx + 9.6, [mx + 13.2, -61.5 + bob], [hand[0] - 1, hand[1]]);
+        const fwd = Math.max(0, za), back = Math.max(0, -za);      // forward bends the elbow; back straightens it
+        arm(mx - 9.6, [mx - 13.4 - back * .9 + fwd * .5, -63 + bob - fwd * .9], [mx - 13.2 + fwd * 2.6 - back * 1.7, -48.5 + bob - fwd * 4.2 - back * .9]);
+        arm(mx + 9.6, [mx + 13.2, -61.5 + bob + za * .5], [hand[0] - 1 - sx, hand[1]]);
         /* shirt */
         ctx.beginPath();
         ctx.moveTo(mx - 3.4, -83.4 + bob);
@@ -392,26 +414,33 @@
         ctx.quadraticCurveTo(mx, -88.2 + bob, mx - 3.4, -86.6 + bob);
         ctx.closePath(); ctx.fillStyle = shade(mx - 6, mx + 6, HAIR, '#35150E'); ctx.fill(); edge();
         stroke([mx - 3.6, -97.4 + bob, mx - .5, -99.4 + bob, mx + 3, -98 + bob], 'rgba(255,214,150,.38)', .7);
+        ctx.restore();
       }
 
       /* ----- her: flower braid, fitted dress that flares, heels ----- */
       {
-        const t = ph + .5, hip = -42 + bob;
-        const flow = RM ? 0 : Math.sin(t) * 2.2;
-        [[-2.9, 0], [2.9, Math.PI]].forEach(([off, a]) => {
-          const step = Math.sin(t + a), lift = RM ? 0 : Math.max(0, Math.cos(t + a)) * 3.4;
-          const hx = wx + off, ax = wx + off * .7 + step * 1.6, ay = -5 - lift;
-          limb([hx, hip + 8, 5.4], [hx + step * .9, -18 - lift * .5, 3.9], [ax, ay, 1.9], shade(hx - 3, hx + 3, SKIN_D, '#E6B390'), rim);
-          oval(ax, ay + .9, 1.7, 1.7, '#8E1F24');                                       // shoe
-          limb([ax, ay + 1.2, 1.1], [ax, ay + 3, .8], [ax, ay + 4.8, .7], '#4A0C10');   // heel
+        bob = rise(cw);
+        const hip = -42 + bob, sx = weight(cw), turn = cw * 6.283;
+        const flow = RM ? 0 : Math.sin(turn - .9) * 2.6;                        // the skirt follows the hips, a beat late
+        const legs = [[-2.9, gait(cw)], [2.9, gait(cw + .5)]].sort((p, q) => q[1].z - p[1].z);
+        legs.forEach(([off, g]) => {
+          const hx = wx + off + sx, ax = wx + off * .72, ay = -5 - g.lift * 5 - g.z * 1.2;
+          const knee = [(hx + ax) / 2 + off * g.swing * .1, -19 - g.lift * 1.5 - g.z * .5, 3.9 - g.z * .2];
+          limb([hx, hip + 8 + g.swing * .7, 5.4], knee, [ax, ay, 1.9], shade(hx - 3, hx + 3, SKIN_D, '#E6B390'), rim);
+          if (g.lift > .2) stroke([knee[0] - 1.4, knee[1], knee[0], knee[1] + .6, knee[0] + 1.4, knee[1]], `rgba(120,60,45,${g.lift * .6})`, .5);
+          const size = 1 - g.z * .08;
+          oval(ax, ay + .9, 1.7 * size, (1.7 + g.lift * .5) * size, '#8E1F24');          // shoe
+          limb([ax, ay + 1.2, 1.1], [ax, ay + 3, .8], [ax, ay + 4.8 - g.lift * .8, .7], '#4A0C10');   // heel
         });
-        const swing = RM ? 0 : Math.sin(t) * 2;
+        const za = gait(cw).z, fwd = Math.max(0, za), back = Math.max(0, -za);
+        ctx.save();
+        lean(wx, hip, sx, sx * .014);
         const arm = (s, el, end) => {
           limb([s, -72.5 + bob, 4.2], [el[0], el[1], 2.9], [end[0], end[1], 1.8], shade(el[0] - 2, el[0] + 2, SKIN_D, '#E6B390'), rim);
           oval(end[0], end[1] + .9, 1.15, 1.8, SKIN);
         };
-        arm(wx + 7.6, [wx + 10.8 - swing * .4, -60 + bob], [wx + 10.6 - swing * 1.3, -47.5 + bob]);
-        arm(wx - 7.6, [wx - 11, -59.5 + bob], [hand[0] + 1, hand[1]]);
+        arm(wx + 7.6, [wx + 10.8 + back * .7 - fwd * .4, -60 + bob - fwd * .7], [wx + 10.6 - fwd * 2.3 + back * 1.4, -47.5 + bob - fwd * 3.6 - back * .7]);
+        arm(wx - 7.6, [wx - 11, -59.5 + bob - za * .4], [hand[0] + 1 - sx, hand[1]]);
         /* shoulders and back */
         ctx.beginPath();
         ctx.moveTo(wx - 2.6, -79 + bob);
@@ -443,7 +472,7 @@
         stroke([wx + 5.6, -69.2 + bob, wx + 4.6, -74 + bob, wx + 3.4, -77 + bob], '#F4D985', .9);
         /* neck and hair */
         limb([wx, -78 + bob, 3.8], [wx, -80 + bob, 3.5], [wx, -83 + bob, 3.5], SKIN, null);
-        const lag = RM ? 0 : Math.sin(t - .6) * 1.7;
+        const lag = RM ? 0 : Math.sin(turn - 1.7) * 2.3;                 // the braid swings after the body
         /* hair drawn back from the head into the braid */
         ctx.beginPath();
         ctx.moveTo(wx, -94.6 + bob);
@@ -483,6 +512,7 @@
         ctx.closePath(); ctx.fillStyle = shade(tx - 3, tx + 3, HAIR, '#43190F'); ctx.fill();
         stroke([tx - 1.9, ty + .2, tx, ty + 1, tx + 1.9, ty + .2], '#C8323B', 1.5);
         oval(wx + 4.6, -90 + bob, 1.3, 1.3, '#FFF3A8'); oval(wx + 4.6, -90 + bob, .55, .55, '#8E1F24');   // flower clip
+        ctx.restore();
       }
       oval(hand[0], hand[1] + 1.1, 2, 2.1, SKIN);                                                        // clasped hands
       ctx.restore();
