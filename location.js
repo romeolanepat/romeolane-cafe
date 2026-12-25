@@ -3,7 +3,7 @@
   'use strict';
   const { $, $$, clamp, lerp, sm, RM, onScroll } = window.RL;
 
-  const CAFE = [25.611501, 85.115893];               // from the café's Zomato listing
+  const CAFE = [25.611526, 85.115705];               // the café's entrance, as given by the owner
   const loc = $('#loc'), lvs = $$('.lv'), zoomN = $('#zoomN'), card = $('#locCard'), cue = $('#locCue');
   const STARTS = [0, .14, .28, .42, .58, .76];
   const showCard = c => { card.style.opacity = c; card.style.transform = `translate3d(0,${((1 - c) * 40).toFixed(1)}px,0)`; card.style.pointerEvents = c > .6 ? 'auto' : 'none'; };
