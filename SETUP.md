@@ -58,8 +58,8 @@ The site is static, so it works on GitHub Pages or Vercel with no build step. On
 5. Upload the same photos used in the gallery and post upcoming events.
 6. Describe the venue with the words guests search for, such as "restaurant on Boring Road, Patna".
 
-## Reception page
-`reception.html` lists every table booking and event enquiry. It is not linked from the public site and works while
+## Admin page (the only one)
+`reception.html` is the admin dashboard: today, all bookings and event enquiries. `admin.html` forwards to it. It is not linked from the public site and works while
 public login is off. To give someone access: Supabase → Authentication → Users → **Add user** (email, password,
 auto confirm), then in SQL Editor:
 ```sql
