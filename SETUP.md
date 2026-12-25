@@ -3,7 +3,11 @@
 The site is plain HTML, CSS and JavaScript. The database, logins, photo storage and email alerts run on Supabase
 (project `gkbrxrcspzavnxzfbmpk`, Mumbai). Everything below is a one-time job for the owner.
 
-## 1. Email and password login (current)
+## 1. Email and password login (switched off)
+Sign-in is hidden from the site. To bring it back, set `login: true` in `config.js`. The owner dashboard is
+unavailable while it is off; view bookings in Supabase → Table Editor → `bookings`.
+
+When switching it on:
 In Supabase (Dashboard → Authentication):
 1. **Sign In / Providers → Email**: turn it **on**, and turn **Confirm email** **off**.
 2. **URL Configuration → Site URL**: the live address of the website.
