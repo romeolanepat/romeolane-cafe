@@ -57,3 +57,12 @@ The site is static, so it works on GitHub Pages or Vercel with no build step. On
 4. Booking link: the Reserve page. Add the Instagram and Facebook links.
 5. Upload the same photos used in the gallery and post upcoming events.
 6. Describe the venue with the words guests search for, such as "restaurant on Boring Road, Patna".
+
+## Reception page
+`reception.html` lists every table booking and event enquiry. It is not linked from the public site and works while
+public login is off. To give someone access: Supabase → Authentication → Users → **Add user** (email, password,
+auto confirm), then in SQL Editor:
+```sql
+insert into public.staff (user_id, note) select id, 'reception' from auth.users where email = 'desk@example.com';
+```
+Remove access by deleting that row. Keep "Allow new users to sign up" off.
