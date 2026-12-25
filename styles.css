@@ -529,9 +529,10 @@ select:focus{outline:2px solid var(--rose);outline-offset:2px}
 @media (max-width:900px){.stat-row{grid-template-columns:repeat(2,1fr)}.cap-row{grid-template-columns:5.5rem 1fr 6.5rem}.cap-row input,.cap-row .btn{grid-column:auto}.tp{grid-template-columns:6rem 1fr 2.5rem}}
 
 /* phone sign-in */
-.phone{display:flex;gap:10px;align-items:flex-end}.phone select{flex:none;max-width:9.5rem;font-size:1rem}.phone input{flex:1;min-width:0;letter-spacing:.04em}
+.phone{display:flex;gap:10px;align-items:flex-end}.phone .cc{flex:none;padding-bottom:.65rem;color:var(--muted)}.phone select{flex:none;max-width:9.5rem;font-size:1rem}.phone input{flex:1;min-width:0;letter-spacing:.04em}
 .otp{font-family:var(--serif);font-size:2.4rem!important;letter-spacing:.5em;text-align:left;padding-left:.2em!important;max-width:15rem}
 .code-links{display:flex;gap:18px;flex-wrap:wrap;margin-top:6px}.code-links .linklike{margin:0}
 .linklike:disabled{opacity:.5;text-decoration:none;cursor:default}
 .static{font-family:var(--serif);font-size:1.5rem}
 .field[hidden]{display:none}
+#expiry{margin:0 0 14px}

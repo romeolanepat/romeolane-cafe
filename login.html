@@ -64,8 +64,8 @@
         <div class="field">
           <label for="phone">Mobile number</label>
           <div class="phone">
-            <select id="cc" aria-label="Country code"><option value="91">+91 India</option><option value="971">+971 UAE</option><option value="1">+1 USA / Canada</option><option value="44">+44 UK</option><option value="65">+65 Singapore</option><option value="61">+61 Australia</option></select>
-            <input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" maxlength="16" required>
+            <span class="cc">+91</span>
+            <input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" aria-label="10-digit Indian mobile number" maxlength="16" required>
           </div>
         </div>
         <div class="field" data-up hidden><label for="upEmail">Email <em>(optional)</em></label><input id="upEmail" type="email" autocomplete="email" placeholder="For booking confirmations"></div>
@@ -76,6 +76,7 @@
 
       <form id="formCode" class="auth-form" hidden novalidate>
         <p class="lead sm" id="codeTo"></p>
+        <p class="hint" id="expiry"></p>
         <div class="field"><label for="otp">6-digit code</label><input id="otp" class="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-describedby="errCode"></div>
         <p class="err" id="errCode" role="alert"></p>
         <button class="btn btn-solid" type="submit" id="verifyBtn">Verify and continue</button>

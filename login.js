@@ -6,7 +6,9 @@
   const notice = $('#notice'), fPhone = $('#formPhone'), fCode = $('#formCode');
   const q = new URLSearchParams(location.search);
   const next = /^[a-z-]+\.html$/.test(q.get('next') || '') ? q.get('next') : '';
-  let mode = 'in', e164 = '', pretty = '', timer = null, busy = false;
+  const CODE_LIFE = 120;   // seconds. Must match Supabase → Authentication → Phone → SMS OTP Expiry
+  const RESEND_WAIT = 60;  // seconds. Supabase refuses a second SMS to the same number sooner than this
+  let mode = 'in', e164 = '', pretty = '', timer = null, busy = false, sentAt = 0;
 
   const say = (msg, bad) => { notice.hidden = !msg; notice.textContent = msg || ''; notice.className = 'notice' + (bad ? ' bad' : ''); };
   const friendly = m => /signups? not allowed|not allowed for otp|user not found/i.test(m) ? 'NO_ACCOUNT'
@@ -30,23 +32,30 @@
   function showPhone() { fCode.hidden = true; fPhone.hidden = false; $('.tabs2').hidden = false; clearInterval(timer); }
   function showCode() {
     fPhone.hidden = true; fCode.hidden = false; $('.tabs2').hidden = true; say('');
-    $('#codeTo').textContent = `We sent a 6-digit code to ${pretty}.`; $('#otp').value = ''; $('#errCode').textContent = ''; $('#otp').focus(); countdown(30);
+    $('#codeTo').textContent = `We sent a 6-digit code to ${pretty}.`; $('#errCode').textContent = ''; startClock(); $('#otp').focus();
   }
-  function countdown(n) {
-    const b = $('#resend'); clearInterval(timer); b.disabled = true;
-    const tick = () => { b.textContent = n > 0 ? `Resend code in ${n}s` : 'Resend code'; if (n <= 0) { b.disabled = false; clearInterval(timer); } n--; };
-    tick(); timer = setInterval(tick, 1000);
+  const expired = () => Date.now() - sentAt >= CODE_LIFE * 1000;
+  /* one clock for both countdowns, read from the send time so a background tab stays accurate */
+  function startClock() {
+    sentAt = Date.now(); clearInterval(timer);
+    $('#otp').value = ''; $('#otp').disabled = false; $('#verifyBtn').disabled = false;
+    tick(); timer = setInterval(tick, 500);
+  }
+  function tick() {
+    const age = Math.floor((Date.now() - sentAt) / 1000), left = Math.max(CODE_LIFE - age, 0), wait = Math.max(RESEND_WAIT - age, 0);
+    const b = $('#resend'); b.disabled = busy || wait > 0; b.textContent = wait > 0 ? `Resend code in ${wait}s` : 'Resend code';
+    const text = left > 0 ? `Code expires in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'This code has expired. Tap “Resend code” to get a new one.';
+    if ($('#expiry').textContent !== text) $('#expiry').textContent = text;
+    if (left <= 0) { $('#otp').disabled = true; $('#verifyBtn').disabled = true; clearInterval(timer); }
   }
 
-  /* phone number into +CC digits */
+  /* 10-digit Indian mobile number into +91 form */
   function readPhone() {
-    const cc = $('#cc').value; let d = $('#phone').value.replace(/\D/g, '');
-    if (d.startsWith(cc) && d.length > 10 && cc === '91') d = d.slice(cc.length);       // pasted with 91 in front
+    let d = $('#phone').value.replace(/\D/g, '');
+    if (d.startsWith('91') && d.length > 10) d = d.slice(2);       // pasted with 91 in front
     d = d.replace(/^0+/, '');
-    if (cc === '91' && !/^[6-9]\d{9}$/.test(d)) return { err: 'Enter your 10-digit Indian mobile number.' };
-    if (cc !== '91' && (d.length < 6 || d.length > 14)) return { err: 'Enter a valid mobile number.' };
-    const pre = '+' + cc;
-    return { e164: pre + d, pretty: cc === '91' ? `+91 ${d.slice(0, 5)} ${d.slice(5)}` : `${pre} ${d}` };
+    if (!/^[6-9]\d{9}$/.test(d)) return { err: 'Enter your 10-digit Indian mobile number.' };
+    return { e164: '+91' + d, pretty: `+91 ${d.slice(0, 5)} ${d.slice(5)}` };
   }
 
   if (!A.sb) { say('Sign-in is unavailable right now. Please try again later.', true); fPhone.querySelector('button').disabled = true; return; }
@@ -84,11 +93,12 @@
     if (ok) showCode();
   });
 
-  $('#resend').addEventListener('click', async () => { $('#errCode').textContent = ''; $('#resend').disabled = true; if (await sendCode(true)) { countdown(30); say('A new code is on its way.'); } else $('#resend').disabled = false; });
+  $('#resend').addEventListener('click', async () => { $('#errCode').textContent = ''; $('#resend').disabled = true; if (await sendCode(true)) { startClock(); say('A new code is on its way.'); $('#otp').focus(); } else $('#resend').disabled = false; });
   $('#change').addEventListener('click', () => { showPhone(); $('#phone').focus(); });
 
   async function verify() {
     const token = $('#otp').value.replace(/\D/g, '');
+    if (expired()) { tick(); return; }
     if (token.length !== 6) { $('#errCode').textContent = 'Enter the 6-digit code.'; return; }
     if (busy) return; busy = true; $('#errCode').textContent = '';
     const btn = $('#verifyBtn'); btn.disabled = true; btn.textContent = 'Checking…';

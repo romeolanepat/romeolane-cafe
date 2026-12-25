@@ -7,7 +7,7 @@ The site is plain HTML, CSS and JavaScript. The database, logins, photo storage 
 Everyone signs in the same way: mobile number, then a 6-digit code by SMS. Email is an optional contact detail and is never used to sign in.
 
 In Supabase (Dashboard → Authentication):
-1. **Sign In / Providers → Phone**: turn it **on**.
+1. **Sign In / Providers → Phone**: turn it **on**. Set **SMS OTP Expiry** to `120` seconds and **SMS OTP Length** to `6`, to match the countdown on the sign-in page.
 2. **Sign In / Providers → Email**: turn it **off**, so nobody can bypass the phone login. (The database also refuses any account without a phone number.)
 3. **URL Configuration → Site URL**: the live address of the website.
 4. **Rate Limits**: SMS messages per hour (default 30) can be raised once real guests arrive.
