@@ -5,6 +5,11 @@
   const A = window.RLauth, C = window.RL_CONFIG;
   /* photos kept with the site itself. Owner uploads from the dashboard are added to these */
   const LOCAL = [
+    { path: 'photos/full/layered-salad.webp', category: 'food', width: 640, height: 800, caption: "A layered salad, plated at the table" },
+    { path: 'photos/full/chef-garnishing.webp', category: 'food', width: 640, height: 800, caption: "The finishing touch on a plate" },
+    { path: 'photos/full/drinks-toast.webp', category: 'food', width: 640, height: 852, caption: "Two tall drinks raised under the Romeo Lane sign" },
+    { path: 'photos/full/bar-team.webp', category: 'food', width: 640, height: 800, caption: "Behind the bar" },
+    { path: 'photos/full/kitchen-team.webp', category: 'food', width: 640, height: 960, caption: "The kitchen team" },
     { path: 'photos/full/hall.webp', category: 'interiors', width: 640, height: 960, caption: "The main hall, with the stage, chandelier and painted tapestry" },
     { path: 'photos/full/upper-floor.webp', category: 'interiors', width: 640, height: 800, caption: "The upper floor, under the wooden ceiling" },
     { path: 'photos/full/balcony-tables.webp', category: 'interiors', width: 640, height: 800, caption: "Tables along the balcony rail" },
