@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Location — Romeo Lane Patna</title>
-<meta name="claude:search" content="Location page for a café and lounge on Boring Road in Patna. Scrolling zooms in through country, state, city and road labels until an illustrated street map appears, a route draws along the road and a pin drops on the building. Buttons open Google Maps. Lemon, rosewood and pale blue palette.">
+<meta name="claude:search" content="Location page for a café and lounge on Boring Road in Patna. Scrolling zooms in through country, state, city and road labels on a real satellite and street map until it reaches the café. A button opens Google Maps directions. Lemon, rosewood and pale blue palette.">
 <meta name="description" content="Find Romeo Lane Patna on Boring Road, near SK Puri Park and opposite Haldiram's. Open daily 12 PM to 11:30 PM.">
 <meta name="theme-color" content="#CDE3E8">
 <link rel="canonical" href="https://romeolanepat.github.io/romeolane-cafe/location.html">
@@ -23,6 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="mobile.css">
 </head>
@@ -47,24 +48,7 @@
 <section class="loc" id="loc">
   <div class="loc-stage" id="locStage">
     <div class="loc-grid" aria-hidden="true"></div>
-    <div class="loc-rings" id="rings" aria-hidden="true"></div>
-
-    <svg class="loc-map" id="map" viewBox="-30 -43 1000 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustrated map: Romeo Lane on Boring Road, near SK Puri Park and opposite Haldiram's. Not to scale.">
-      <g id="mapG">
-        <g id="mapBase"></g>
-        <g id="mapLabels" class="map-labels">
-          <text x="730" y="132" class="lab-park" text-anchor="middle">SK Puri Park</text>
-          <text class="lab-road" dy="5"><textPath href="#roadPath" startOffset="64%">BORING ROAD</textPath></text>
-          <text x="540" y="443" class="lab-sm" text-anchor="middle" transform="rotate(-25.6 540 438)">Haldiram's</text>
-          
-        </g>
-        <path id="routePath" d="M-30 624.4L468 385.4L470 340" fill="none" stroke="#6B0B0C" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14"/>
-        <circle cx="-14" cy="616.7" r="9" fill="#6B0B0C"/>
-        <text x="8" y="660" class="lab-sm" fill="#6B0B0C">You</text>
-        <g id="pulse" class="pulse"><circle cx="470" cy="307" r="20"/><circle cx="470" cy="307" r="20"/></g>
-        <g id="pin"><path d="M0 0C-6-20-24-34-24-58A24 24 0 1 1 24-58C24-34 6-20 0 0Z" fill="#6B0B0C" stroke="#FFF8CA" stroke-width="3"/><circle cx="0" cy="-58" r="9" fill="#FFF8CA"/></g>
-      </g>
-    </svg>
+    <div class="loc-map" id="map" role="img" aria-label="Map zooming from India to Romeo Lane on Boring Road, Patna"></div>
 
     <div class="loc-ui">
       <p class="kicker dark">Location</p>
@@ -84,12 +68,11 @@
       <p class="kicker dark">Romeo Lane Patna</p>
       <address>1st &amp; 2nd Floor, B-9, SK Puri, Boring Road<br>Near SK Puri Park, opposite Haldiram's<br>Sri Krishna Puri, Patna, Bihar 800001</address>
       <div class="cta-row">
-        <a class="btn btn-solid" data-wipe href="https://www.google.com/maps/search/?api=1&amp;query=Romeo+Lane+Boring+Road+Patna" target="_blank" rel="noopener">Open in Google Maps</a>
+        <a class="btn btn-solid" data-wipe href="https://www.google.com/maps/dir/?api=1&amp;destination=25.611501,85.115893" target="_blank" rel="noopener">Get directions in Google Maps</a>
         <a class="btn btn-line" href="#details">More ways to find us</a>
       </div>
     </div>
     <div class="cue loc-cue" id="locCue"><span>Scroll to zoom in</span><i></i></div>
-    <p class="map-note" aria-hidden="true">Illustrative map, not to scale</p>
   </div>
 </section>
 
@@ -149,6 +132,8 @@
 <script defer src="menu.js"></script>
 <script defer src="track.js"></script>
 <script defer src="site.js"></script>
+<script defer src="vendor/leaflet/leaflet.js"></script>
+<script defer src="india-outline.js"></script>
 <script defer src="location.js"></script>
 </body>
 </html>

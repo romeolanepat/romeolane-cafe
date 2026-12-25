@@ -131,7 +131,7 @@ html.menu-open,html.menu-open body{overflow:hidden}
   .tabs2{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.tabs2::-webkit-scrollbar{display:none}
   .ad-tabs button{flex:none}
   .bk{padding:14px 0}.bk b{font-size:1.2rem}
-  .loc-card{left:16px;right:16px;width:auto;bottom:calc(14px + env(safe-area-inset-bottom))}
+  .loc-card{left:16px;right:16px;width:auto;bottom:calc(46px + env(safe-area-inset-bottom))}
   .zoom{display:none}
   .lv b{font-size:clamp(3rem,15vw,4.4rem)}
   .moods .mood{min-height:80vh;min-height:80svh}

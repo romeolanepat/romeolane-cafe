@@ -1,81 +1,67 @@
-/* Location page: scroll-driven zoom into an illustrated street map, then a pin drop and hand-off to Google Maps. */
+/* Location page: scroll-driven zoom from India to the café on a real map, then hand-off to Google Maps. */
 (() => {
   'use strict';
   const { $, $$, clamp, lerp, sm, RM, onScroll } = window.RL;
-  const NS = 'http://www.w3.org/2000/svg';
-  const el = (n, a = {}, p) => { const e = document.createElementNS(NS, n); Object.entries(a).forEach(([k, v]) => e.setAttribute(k, v)); if (p) p.appendChild(e); return e; };
 
-  /* ---------- the map, built from a few lines ---------- */
-  const base = $('#mapBase');
-  const SLOPE = -.48, B0 = 610;                       // Boring Road: y = 610 - .48x
-  const dl = Math.hypot(1, SLOPE), D = [1 / dl, SLOPE / dl], N = [-D[1], D[0]];   // along / across the road
-  el('rect', { x: -1400, y: -1400, width: 3800, height: 3600, fill: '#F3EAB4' }, base);
-  const line = (px, py, v, w, c, extra = {}) => el('path', { d: `M${(px - v[0] * 1800).toFixed(1)} ${(py - v[1] * 1800).toFixed(1)}L${(px + v[0] * 1800).toFixed(1)} ${(py + v[1] * 1800).toFixed(1)}`, stroke: c, 'stroke-width': w, fill: 'none', 'stroke-linecap': 'butt', ...extra }, base);
-  for (const off of [-640, -420, -210, 230, 440, 650]) line(500 + N[0] * off, (B0 + SLOPE * 500) + N[1] * off, D, 10, '#FFF8CA');       // parallel streets
-  for (const x of [-100, 120, 300, 640, 840, 1040]) line(x, B0 + SLOPE * x, N, x === 300 ? 14 : 9, '#FFF8CA');                    // cross streets
-  /* little blocks of buildings in the gaps, for texture */
-  for (let i = 0; i < 70; i++) {
-    const a = (Math.sin(i * 91.7) * 43758.5453) % 1, b = (Math.sin(i * 12.9) * 9631.123) % 1;
-    const cx = -400 + Math.abs(a) * 1500, cy = -300 + Math.abs(b) * 1100;
-    const r = Math.abs(Math.sin(i * 5.3)) * 14 + 10;
-    const dist = Math.abs((cy - (B0 + SLOPE * cx)) * Math.cos(Math.atan(-SLOPE)));
-    if (dist < 70 || Math.hypot(cx - 470, cy - 307) < 130 || Math.hypot(cx - 730, cy - 140) < 120) continue;
-    el('rect', { x: cx, y: cy, width: r * 2.2, height: r * 1.5, fill: '#EBDD9C', transform: `rotate(-25.6 ${cx} ${cy})` }, base);
-  }
-  /* Boring Road */
-  const road = el('path', { id: 'roadPath', d: `M-500 ${B0 + SLOPE * -500}L1500 ${B0 + SLOPE * 1500}`, stroke: '#6B0B0C', 'stroke-width': 40, fill: 'none' }, base);
-  el('path', { d: road.getAttribute('d'), stroke: '#FFF8CA', 'stroke-width': 30, fill: 'none' }, base);
-  /* park */
-  const park = el('g', {}, base);
-  el('path', { d: 'M640 150C640 90 700 62 760 70C820 78 842 118 826 160C812 196 744 214 690 200C654 190 640 172 640 150Z', fill: '#9FC3CD', stroke: '#6B0B0C', 'stroke-width': 3 }, park);
-  [[680, 120], [724, 98], [776, 112], [806, 150], [748, 170], [696, 168], [782, 190]].forEach(([x, y]) => { el('circle', { cx: x, cy: y, r: 11, fill: '#CDE3E8' }, park); });
-  /* Haldiram's, opposite */
-  el('rect', { x: 480, y: 410, width: 120, height: 56, rx: 4, fill: '#FFF8CA', stroke: '#2D120D', 'stroke-width': 2, transform: 'rotate(-25.6 540 438)' }, base);
-  /* Romeo Lane building, same side as the park */
-  const bld = el('g', { transform: 'rotate(-25.6 470 307)' }, base);
-  el('rect', { x: 405, y: 277, width: 130, height: 62, rx: 4, fill: '#6B0B0C' }, bld);
-  [0, 1, 2, 3].forEach(i => el('rect', { x: 420 + i * 28, y: 289, width: 14, height: 18, rx: 7, fill: '#FFF8CA' }, bld));
-  el('rect', { x: 405, y: 316, width: 130, height: 4, fill: '#FFF8CA', opacity: .6 }, bld);
-
-  /* ---------- zoom engine ---------- */
-  const loc = $('#loc'), stage = $('#locStage'), mapG = $('#mapG'), pin = $('#pin'), pulse = $('#pulse');
-  const route = $('#routePath'), routeLen = route.getTotalLength();
-  const lvs = $$('.lv'), zoomN = $('#zoomN'), card = $('#locCard'), cue = $('#locCue'), labels = $('#mapLabels');
-  const ringsEl = $('#rings'), rings = Array.from({ length: 6 }, () => ringsEl.appendChild(document.createElement('i')));
+  const CAFE = [25.611501, 85.115893];               // from the café's Zomato listing
+  const loc = $('#loc'), lvs = $$('.lv'), zoomN = $('#zoomN'), card = $('#locCard'), cue = $('#locCue');
   const STARTS = [0, .14, .28, .42, .58, .76];
-  const bounce = t => { const n1 = 7.5625, d1 = 2.75; if (t < 1 / d1) return n1 * t * t; if (t < 2 / d1) return n1 * (t -= 1.5 / d1) * t + .75; if (t < 2.5 / d1) return n1 * (t -= 2.25 / d1) * t + .9375; return n1 * (t -= 2.625 / d1) * t + .984375; };
-  const place = (px, py, s) => `translate(${px} ${py}) scale(${s}) translate(${-px} ${-py})`;
-  route.style.strokeDashoffset = 0;
+  const showCard = c => { card.style.opacity = c; card.style.transform = `translate3d(0,${((1 - c) * 40).toFixed(1)}px,0)`; card.style.pointerEvents = c > .6 ? 'auto' : 'none'; };
 
-  function paint(p) {
-    let li = 0; STARTS.forEach((s, i) => { if (p >= s) li = i; });
-    lvs.forEach((l, i) => l.classList.toggle('on', i === li));
-    const zp = sm(0, .86, p);
-    zoomN.textContent = Math.round(Math.exp(lerp(0, Math.log(9000), zp))).toLocaleString('en-IN');
-    const mp = sm(.28, .86, p), s = Math.exp(lerp(Math.log(.055), Math.log(1.1), mp));
-    mapG.setAttribute('transform', place(470, 307, s));
-    mapG.style.opacity = sm(.24, .44, p);
-    labels.style.opacity = sm(.72, .86, p);
-    rings.forEach((r, i) => {
-      const u = ((p * 3.2) + i / rings.length) % 1;
-      r.style.transform = `translate(-50%,-50%) scale(${(.1 + u * u * 4.2).toFixed(3)})`;
-      r.style.opacity = (Math.sin(Math.PI * u) * .5 * (1 - sm(.55, .8, p))).toFixed(3);
-    });
-    route.style.strokeDasharray = `1 14`;
-    route.style.opacity = sm(.74, .82, p);
-    const d = sm(.78, .88, p);
-    pin.setAttribute('transform', `translate(470 ${(300 - (1 - bounce(d)) * 280).toFixed(1)})`);
-    pin.style.opacity = Math.min(1, d * 4);
-    pulse.classList.toggle('on', d > .98);
-    const c = sm(.88, .96, p);
-    card.style.opacity = c; card.style.transform = `translate3d(0,${((1 - c) * 40).toFixed(1)}px,0)`; card.style.pointerEvents = c > .6 ? 'auto' : 'none';
-    cue.style.opacity = 1 - sm(0, .03, p);
-  }
-  if (RM) {
-    mapG.setAttribute('transform', place(470, 307, 1)); pin.setAttribute('transform', 'translate(470 300)'); pulse.classList.add('on');
-    card.style.opacity = 1; card.style.pointerEvents = 'auto'; loc.classList.add('static');
-  } else {
-    onScroll((y, vh) => { const r = loc.getBoundingClientRect(); paint(clamp(-r.top / Math.max(1, loc.offsetHeight - vh))); });
+  if (!window.L) { loc.classList.add('static'); showCard(1); lvs.forEach((l, i) => l.classList.toggle('on', i === lvs.length - 1)); }
+  else startMap();
+
+  function startMap() {
+    const map = L.map('map', { zoomControl: false, attributionControl: false, zoomSnap: 0, dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, fadeAnimation: false });
+    L.control.attribution({ position: 'bottomleft', prefix: '<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>' }).addTo(map);
+    const india = window.RL_INDIA && L.geoJSON(window.RL_INDIA, { interactive: false, style: { color: '#FFF8CA', weight: 2, fillColor: '#FFF8CA', fillOpacity: .08 } });
+    const bounds = india ? india.getBounds() : L.latLngBounds([6.7, 68.1], [37.1, 97.4]);
+    map.fitBounds(bounds, { animate: false });
+
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 18, maxZoom: 19,
+      attribution: 'Imagery © Esri, Maxar, Earthstar Geographics · <a href="https://github.com/datameet/maps" target="_blank" rel="noopener">India outline © DataMeet</a>' }).addTo(map);
+    /* street names take over near the city. Kept to close zooms, where no national borders are in view */
+    const streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { minZoom: 12, maxNativeZoom: 19, maxZoom: 19, opacity: 0,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(map);
+    if (india) india.addTo(map);
+    L.marker(CAFE, { interactive: false, keyboard: false, icon: L.divIcon({ className: 'loc-pin', iconSize: [48, 68], iconAnchor: [24, 68],
+      html: '<i></i><svg viewBox="-27 -85 54 87" aria-hidden="true"><path d="M0 0C-6-20-24-34-24-58A24 24 0 1 1 24-58C24-34 6-20 0 0Z" fill="#6B0B0C" stroke="#FFF8CA" stroke-width="3"/><circle cy="-58" r="9" fill="#FFF8CA"/></svg><b>Romeo Lane</b>' }) }).addTo(map);
+
+    let z0 = 4, size = '', settle = 0;
+    /* zoom level at each step of the scroll, matched to the headings */
+    const zoomAt = p => {
+      const keys = [[0, z0], [.2, 7.2], [.36, 12], [.5, 14.5], [.66, 16], [.86, 17.8], [1, 17.8]];
+      let i = 1; while (i < keys.length - 1 && p > keys[i][0]) i++;
+      const [p0, a] = keys[i - 1], [p1, b] = keys[i];
+      return lerp(a, b, sm(0, 1, clamp((p - p0) / (p1 - p0))));
+    };
+    function paint(p) {
+      const s = map.getContainer(), now = s.clientWidth + 'x' + s.clientHeight;
+      if (now !== size) { size = now; map.invalidateSize({ animate: false }); z0 = map.getBoundsZoom(bounds, false, s.clientWidth < 700 ? L.point(24, 330) : L.point(40, 190)); }
+      let li = 0; STARTS.forEach((v, i) => { if (p >= v) li = i; });
+      lvs.forEach((l, i) => l.classList.toggle('on', i === li));
+
+      const z = zoomAt(p);
+      /* glide from the middle of India to the café while zooming, without the café ever leaving the screen */
+      const t = sm(0, .5, p), T = map.project(CAFE, 0), C0 = map.project(bounds.getCenter(), 0);
+      const C = T.add(C0.subtract(T).multiplyBy(Math.pow(2, z0 - z) * (1 - t)));
+      /* at the start, keep India clear of the menu bar and the heading box */
+      const away = (1 - sm(0, .3, p)) / Math.pow(2, z);
+      if (s.clientWidth < 700) C.y -= s.clientHeight * .13 * away; else { C.x -= s.clientWidth * .16 * away; C.y -= 44 * away; }
+      /* on phones the address card covers the bottom, so lift the café above the middle */
+      if (s.clientWidth < 700) C.y += s.clientHeight * .08 * sm(.76, .9, p) / Math.pow(2, z);
+      map._move(map.unproject(C, 0), z);                 // smooth fractional zoom: old tiles stay until new ones arrive
+      clearTimeout(settle);
+      if (z < 8.5) map._moveEnd(true); else settle = setTimeout(() => map._moveEnd(true), 120);
+
+      streets.setOpacity(sm(12.6, 14.2, z));
+      if (india) india.setStyle({ opacity: 1 - sm(6.5, 8, z), fillOpacity: .08 * (1 - sm(5, 7, z)) });
+      zoomN.textContent = Math.round(Math.pow(2, z - z0)).toLocaleString('en-IN');
+      showCard(sm(.84, .93, p));
+      cue.style.opacity = 1 - sm(0, .03, p);
+    }
+    if (RM) { loc.classList.add('static'); paint(1); }
+    else onScroll((y, vh) => { const r = loc.getBoundingClientRect(); paint(clamp(-r.top / Math.max(1, loc.offsetHeight - vh))); });
   }
 
   /* ---------- the hand-off to the map ---------- */
