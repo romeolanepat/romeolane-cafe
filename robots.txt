@@ -4,4 +4,4 @@ Disallow: /admin.html
 Disallow: /account.html
 Disallow: /login.html
 
-Sitemap: https://romeolanepat.github.io/romeolane-cafe/sitemap.xml
+Sitemap: https://www.romeolanepatna.in/sitemap.xml
