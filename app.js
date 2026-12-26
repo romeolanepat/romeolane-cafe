@@ -122,30 +122,73 @@
     }
     ctx.globalAlpha = 1;
 
-    /* buildings, far to near */
+    /* buildings, far to near. Each stands a little forward or back, so its end wall shows and the street has depth */
+    const WARM = [255, 190, 110], DARK = [14, 6, 6];
+    const vert = (z, h, stops) => {                              // top-to-bottom shading for a wall at depth z
+      const gg = ctx.createLinearGradient(0, Y(h, z), 0, Y(0, z));
+      stops.forEach(([at, c]) => gg.addColorStop(at, rgb(c)));
+      return gg;
+    };
     for (let k = segs.length - 1; k >= 0; k--) {
       const sg = segs[k];
       const a = Math.max(sg.z0 - walk, ZN), b = sg.z1 - walk;
       if (b <= ZN || a > ZFAR) continue;
+      const near = sg.z0 - walk >= ZN;                           // is the building's end wall still in front of us?
       for (const sd of [-1, 1]) {
         const h = sd < 0 ? sg.hL : sg.hR, cIdx = Math.floor((sd < 0 ? sg.cL : sg.cR) * 3);
-        const col = mix(wallCols[cIdx], hor, fog((a + b) / 2) * .85);
-        const x = sd * walkHalf;
-        poly([[X(x, a), Y(0, a)], [X(x, b), Y(0, b)], [X(x, b), Y(h, b)], [X(x, a), Y(h, a)]], rgb(col));
-        if (hash(k, sd + 3, 11) > .25) {
-          poly([[X(x, a), Y(0, a)], [X(x, b), Y(0, b)], [X(x, b), Y(2.7, b)], [X(x, a), Y(2.7, a)]], rgb(GLOW, (.16 + .5 * night) * (1 - fog(a))));
+        const haze = fog((a + b) / 2) * .85, tone = c => mix(c, hor, haze);
+        const base = mix(wallCols[cIdx], DARK, sd < 0 ? .16 : 0);          // the moon is on the right, so the left side is in shade
+        const x = sd * (walkHalf + hash(k, sd + 3, 17) * 1.1);
+        const out = x + sd * 3;
+        /* a quad on the wall plane, from height y1 to y2 between depths za and zb, `proud` metres in front of the wall */
+        const face = (za, zb, y1, y2, fill, proud = 0) => {
+          const px = x - sd * proud;
+          poly([[X(px, za), Y(y1, za)], [X(px, zb), Y(y1, zb)], [X(px, zb), Y(y2, zb)], [X(px, za), Y(y2, za)]], fill);
+        };
+
+        /* end wall, facing us */
+        if (near) {
+          poly([[X(x, a), Y(0, a)], [X(out, a), Y(0, a)], [X(out, a), Y(h, a)], [X(x, a), Y(h, a)]],
+            vert(a, h, [[0, tone(mix(base, DARK, .25))], [1, tone(mix(base, WARM, .2))]]));
         }
+        /* street wall: dim near the roof, warmed by the lamps lower down, dark where it meets the pavement */
+        face(a, b, 0, h, vert((a + b) / 2, h, [[0, tone(mix(base, DARK, .45))], [.55, tone(base)], [.93, tone(mix(base, WARM, .2))], [1, tone(mix(base, DARK, .3))]]));
+        if (hash(k, sd + 3, 11) > .25) {                        // lit shop fronts, set back between stone piers
+          const lit = (.14 + .46 * night) * (1 - fog(a));
+          for (const [from, to] of [[.6, 3.6], [4.4, 7.4]]) {
+            const za = sg.z0 + from - walk, zb = sg.z0 + to - walk;
+            if (za < ZN) continue;
+            face(za, zb, .25, 2.55, rgb(tone(DARK), .85));
+            face(za + .12, zb, .25, 2.4, rgb(GLOW, lit));
+            face(za + .12, zb, .25, .9, rgb(tone(DARK), .3));
+          }
+        }
+
         const rows = Math.floor((h - 3.6) / 3);
         for (let r = 0; r < rows; r++) for (let c = 0; c < 3; c++) {
           const wz = sg.z0 + 1.2 + c * 2.4;
           const za = wz - walk, zb = wz + 1.3 - walk;
           if (za < ZN) continue;
-          if (LITE && (r + c) % 2) continue;
-          if (hash(k, r, c, sd + 2) > .22 + .5 * night) continue;
-          const y = 3.5 + r * 3;
-          poly([[X(x, za), Y(y, za)], [X(x, zb), Y(y, zb)], [X(x, zb), Y(y + 1.5, zb)], [X(x, za), Y(y + 1.5, za)]],
-            rgb(GLOW, (.35 + .45 * hash(k, r, c, 9)) * (1 - fog(za)) * (.5 + .5 * night)));
+          if (LITE && za > 45) continue;
+          const y = 3.6 + r * 3, on = hash(k, r, c, sd + 2) <= .22 + .5 * night;
+          const close = za < (LITE ? 20 : 34);
+          if (close) face(za - .12, zb + .06, y - .1, y + 1.62, rgb(tone(DARK), .7));        // the recess
+          if (on) face(za, zb, y, y + 1.5, rgb(GLOW, (.35 + .45 * hash(k, r, c, 9)) * (1 - fog(za)) * (.5 + .5 * night)));
+          else if (close) face(za, zb, y, y + 1.5, rgb(tone([60, 40, 46])));
+          if (close) {
+            face(za, za + .22, y, y + 1.5, rgb(tone(DARK), .55));                            // shadow inside the frame
+            face(za - .2, zb + .14, y - .24, y - .08, rgb(tone(mix(base, CREAM, .3))), .16);  // stone sill
+          }
         }
+
+        /* ledges stick out from the wall: a pale front edge with its shadow below */
+        const ledge = (y, thick, proud) => {
+          face(a, b, y - thick * 1.1, y, rgb(tone(DARK), .5));
+          face(a, b, y, y + thick, rgb(tone(mix(base, CREAM, .2))), proud);
+          if (near) poly([[X(x, a), Y(y, a)], [X(x - sd * proud, a), Y(y, a)], [X(x - sd * proud, a), Y(y + thick, a)], [X(x, a), Y(y + thick, a)]], rgb(tone(mix(base, DARK, .2))));
+        };
+        ledge(2.75, .2, .22);
+        ledge(h - .15, .42, .42);                                                             // roof cornice
       }
     }
 
