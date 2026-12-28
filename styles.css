@@ -554,3 +554,13 @@ html.login-on .nav>.nav-acct+.btn{margin-left:0}
 /* staff shortcut to the admin page */
 .footer .admin-btn{align-self:center;margin-left:auto;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1.5px solid rgba(255,248,202,.5);font:600 .72rem var(--sans);letter-spacing:.16em;text-transform:uppercase;text-decoration:none}
 .footer .admin-btn:hover{background:var(--lemon);color:var(--ink);text-decoration:none}
+
+/* policy pages */
+.legal{max-width:780px;padding-bottom:clamp(60px,10vh,120px)}
+.legal h2{font:400 1.5rem var(--serif);margin:34px 0 10px}
+.legal p,.legal ul{margin:0 0 12px;line-height:1.7}
+.legal ul{padding-left:22px}
+.legal a{text-decoration:underline;text-underline-offset:3px}
+.legal .updated{color:var(--muted);font-size:.9rem}
+.legal .callout{border-left:4px solid var(--rose);background:var(--blue);padding:16px 20px;font-size:1.1rem}
+.foot .policy-links{flex-basis:100%;max-width:none}
