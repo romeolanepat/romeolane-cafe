@@ -564,3 +564,8 @@ html.login-on .nav>.nav-acct+.btn{margin-left:0}
 .legal .updated{color:var(--muted);font-size:.9rem}
 .legal .callout{border-left:4px solid var(--rose);background:var(--blue);padding:16px 20px;font-size:1.1rem}
 .foot .policy-links{flex-basis:100%;max-width:none}
+
+.pay-agree{display:flex;gap:10px;align-items:flex-start;max-width:34rem;font-size:.95rem;margin:0 0 14px;cursor:pointer}
+.pay-agree[hidden]{display:none}
+.pay-agree input{width:20px;height:20px;flex:none;margin-top:2px}
+.pay-agree a{text-decoration:underline}

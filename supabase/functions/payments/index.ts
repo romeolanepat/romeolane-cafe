@@ -29,6 +29,9 @@ function same(a: string, b: string) {
   return diff === 0;
 }
 
+/* secrets are case-sensitive: accept the capitalisation they were saved with */
+const env = (...names: string[]) => names.map((n) => Deno.env.get(n)?.trim()).find(Boolean);
+
 const db = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
 /* a paid booking is restored even if its hold had already run out */
@@ -54,7 +57,7 @@ Deno.serve(async (req) => {
 
     const signature = req.headers.get("x-razorpay-signature");
     if (signature) {
-      const secret = Deno.env.get("RAZORPAY_WEBHOOK_SECRET");
+      const secret = env("RAZORPAY_WEBHOOK_SECRET", "Razorpay_webhook_secret");
       if (!secret || !same(await hmac(secret, raw), signature)) return json({ error: "Bad signature" }, 401);
       const event = JSON.parse(raw);
       const pay = event?.payload?.payment?.entity;
@@ -64,10 +67,12 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
 
-    const keyId = Deno.env.get("RAZORPAY_KEY_ID");
-    const keySecret = Deno.env.get("RAZORPAY_KEY_SECRET");
-    if (!keyId || !keySecret) return json({ error: "Online payment is not set up yet. Please message us on WhatsApp." }, 503);
+    const keyId = env("RAZORPAY_KEY_ID", "Razorpay_KEY_ID");
+    const keySecret = env("RAZORPAY_KEY_SECRET", "Razorpay_key_secret");
     const body = JSON.parse(raw);
+    /* the website asks this first: everyone pays only once live keys are in place */
+    if (body.action === "mode") return json({ ready: Boolean(keyId && keySecret), live: Boolean(keyId?.startsWith("rzp_live_")) });
+    if (!keyId || !keySecret) return json({ error: "Online payment is not set up yet. Please message us on WhatsApp." }, 503);
 
     if (body.action === "verify") {
       const { order_id, payment_id, signature: sig } = body;

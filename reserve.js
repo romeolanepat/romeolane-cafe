@@ -127,7 +127,32 @@
     return ok;
   }
   const summary = () => [eventTitle && `Event: ${eventTitle}`, `Name: ${$('#name').value.trim()}`, `Date: ${niceDate(state.date)}`, `Time: ${state.time}`, `Guests: ${state.guests}`, `Floor: ${state.floor}`, state.occasion && `Occasion: ${state.occasion}`].filter(Boolean).join('\n');
+  function refused(error) {
+    if (/full for this day|not enough space/i.test(error.message)) { full.add(state.date); checkFull(); err('errForm', error.message); }
+    else if (/time is full/i.test(error.message)) { const set = fullSlots.get(state.date) || new Set(); set.add(to24(state.time)); fullSlots.set(state.date, set); state.time = ''; $$('.chip', slots).forEach(c => c.setAttribute('aria-checked', 'false')); syncSlots(); paint(); err('errForm', error.message); }
+    else if (payment || /not taking bookings|passed|within|between|valid|name|over 12|already/i.test(error.message)) err('errForm', error.message);
+    else err('errForm', 'We could not save your request. Please try again, or message us on WhatsApp.');
+  }
+  async function finish() {
+    const text = 'Hi Romeo Lane Patna, I have just requested a table on your website.\n' + summary();
+    $('#msg').textContent = summary(); $('#waLink').href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(text)}`;
+    $('#acctBtn').hidden = !(await A.getUser());
+    grid.hidden = true; sent.hidden = false; sent.scrollIntoView({ block: 'start' });
+  }
+
   /* ---------- advance payment ---------- */
+  /* With test keys, payment shows only on the test link (reserve.html?testpay=1). With live keys it shows to everyone. */
+  let payment = false;
+  (async () => {
+    if (!A.sb) return;
+    const { data } = await pay({ action: 'mode' });
+    const testing = new URLSearchParams(location.search).has('testpay');
+    if (!data || !data.ready || !(data.live || testing)) return;
+    payment = true;
+    $('#agreeBox').hidden = false;
+    $('#submitBtn').textContent = 'Pay ₹2,000 and request table';
+    $('#payNote').textContent = (data.live ? '' : 'TEST MODE: no real money is taken. ') + 'A ₹2,000 advance holds your table. You pay securely through Razorpay. Your request stays pending until the team confirms it.';
+  })();
   async function pay(body) {
     const { data, error } = await A.sb.functions.invoke('payments', { body });
     if (!error) return { data };
@@ -162,18 +187,20 @@
     if (!validate()) return;
     if (!A.sb) { err('errForm', 'Booking is unavailable right now. Please message us on WhatsApp instead.'); return; }
     const btn = $('#submitBtn'), label = btn.textContent;
+    if (!payment) {                                            // payment not switched on: request the table as before
+      btn.disabled = true; btn.textContent = 'Sending…';
+      const { error } = await A.sb.rpc('create_booking', { p_name: $('#name').value, p_phone: $('#phone').value, p_email: $('#email').value.trim() || null, p_date: state.date, p_time: to24(state.time), p_party: state.guests, p_floor: state.floor, p_occasion: state.occasion || null, p_notes: $('#notes').value || null, p_event: eventId });
+      btn.disabled = false; btn.textContent = label;
+      if (error) { refused(error); return; }
+      return finish();
+    }
+    if (!$('#agree').checked) { err('errForm', 'Please tick the box to accept that the advance is non-refundable.'); $('#agree').focus(); return; }
     const reset = () => { btn.disabled = false; btn.textContent = label; };
     btn.disabled = true; btn.textContent = 'Opening payment…';
     const booking = { name: $('#name').value, phone: $('#phone').value, email: $('#email').value.trim() || null, date: state.date, time: to24(state.time), party: state.guests, floor: state.floor, occasion: state.occasion || null, notes: $('#notes').value || null, event: eventId };
     if (!(await checkoutReady())) { reset(); err('errForm', 'The payment window could not load. Check your internet and try again.'); return; }
     const { data: order, error } = await pay({ action: 'start', booking });
-    if (error) {
-      reset();
-      if (/full for this day|not enough space/i.test(error.message)) { full.add(state.date); checkFull(); err('errForm', error.message); }
-      else if (/time is full/i.test(error.message)) { const set = fullSlots.get(state.date) || new Set(); set.add(to24(state.time)); fullSlots.set(state.date, set); state.time = ''; $$('.chip', slots).forEach(c => c.setAttribute('aria-checked', 'false')); syncSlots(); paint(); err('errForm', error.message); }
-      else err('errForm', error.message);
-      return;
-    }
+    if (error) { reset(); refused(error); return; }
     const paid = await checkout(order, booking);
     if (!paid) { pay({ action: 'release', order_id: order.order_id }); reset(); err('errForm', 'Payment was not completed, so no table has been booked.'); return; }
     btn.textContent = 'Confirming payment…';
@@ -182,10 +209,7 @@
     $('#sentLead').textContent = check.error
       ? `We received your payment (reference ${paid.razorpay_payment_id}) but could not confirm it on screen. Please send us this reference on WhatsApp. Do not pay again.`
       : `₹2,000 advance received (reference ${paid.razorpay_payment_id}). Your request stays pending until the team confirms it.`;
-    const text = 'Hi Romeo Lane Patna, I have just requested a table on your website.\n' + summary();
-    $('#msg').textContent = summary(); $('#waLink').href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(text)}`;
-    $('#acctBtn').hidden = !(await A.getUser());
-    grid.hidden = true; sent.hidden = false; sent.scrollIntoView({ block: 'start' });
+    finish();
   });
   $('#againBtn').addEventListener('click', () => { sent.hidden = true; grid.hidden = false; window.scrollTo({ top: 0 }); });
 
