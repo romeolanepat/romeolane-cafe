@@ -22,6 +22,11 @@
   const sum = list => list.reduce((n, b) => n + b.party_size, 0);
   const wa = phone => { let d = phone.replace(/\D/g, ''); if (d.length === 10) d = '91' + d; return 'https://wa.me/' + d; };
   const advance = b => b.payment_status === 'paid' ? `₹${(b.advance_paise / 100).toLocaleString('en-IN')} paid` : b.payment_status === 'unpaid' ? 'Not paid' : '';
+  /* the confirmation the guest receives: WhatsApp opens with it written, and staff press send */
+  const confirmLink = b => wa(b.phone) + '?text=' + encodeURIComponent(
+    `Hi ${b.name}, your table at Romeo Lane Patna is confirmed for ${fmtDay(b.booking_date)}, ${fmtTime(b.booking_time)}, ${people(b.party_size)}.`
+    + (b.payment_status === 'paid' ? ` We have received your ₹${(b.advance_paise / 100).toLocaleString('en-IN')} advance (ref. ${b.razorpay_payment_id}).` : '')
+    + ' Address: 1st & 2nd Floor, B-9, SK Puri, Boring Road. See you soon!');
   const matches = (x, q) => { const digits = q.replace(/\D/g, ''); return !q || x.name.toLowerCase().includes(q) || (!!digits && x.phone.replace(/\D/g, '').includes(digits)); };
 
   let view = 'today', bookings = [], enquiries = [], timer = null, open = null;   // open = [kind, id] shown in the side panel
@@ -137,7 +142,7 @@
       ? [['Date', esc(fmtDay(x.booking_date))], ['Time', esc(fmtTime(x.booking_time))], ['People', x.party_size], ['Seating', esc(x.floor_pref)], ['Occasion', esc(x.occasion)], ['Event', esc(x.events && x.events.title)], ['Notes', esc(x.notes)], ['Advance', advance(x)], ['Payment ID', esc(x.razorpay_payment_id)]]
       : [['Event', esc(x.event_type)], ['Date wanted', x.event_date && esc(fmtDay(x.event_date))], ['People', x.guests], ['Budget', esc(x.budget)], ['Message', esc(x.message)]];
     const actions = kind === 'b'
-      ? (x.status === 'pending' ? act('Confirm booking', 'confirmed', 'primary') : '') + (x.status === 'cancelled' ? act('Restore booking', 'pending', '') : act('Cancel booking', 'cancelled', 'danger'))
+      ? (x.status === 'confirmed' ? `<a class="btn primary wide" href="${esc(confirmLink(x))}" target="_blank" rel="noopener">Send confirmation on WhatsApp</a>` : '') + (x.status === 'pending' ? act('Confirm booking', 'confirmed', 'primary') : '') + (x.status === 'cancelled' ? act('Restore booking', 'pending', '') : act('Cancel booking', 'cancelled', 'danger'))
       : (x.status === 'new' ? `<button type="button" class="btn primary wide" data-done="${esc(x.id)}">Mark as handled</button>` : '');
     $('#panelBody').innerHTML = `<span class="pill ${esc(x.status)}">${esc(x.status)}</span><h2 id="pName">${esc(x.name)}</h2>`
       + info([['Phone', esc(x.phone)], ['Email', x.email && `<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>`], ...details, ['Received', esc(fmtStamp(x.created_at))]])
@@ -196,10 +201,15 @@
     if (save) {
       if (save.dataset.status === 'cancelled' && !confirm('Cancel this booking?')) return;
       save.disabled = true;
+      /* the tab has to be opened during the click itself, or the browser blocks it */
+      const booking = save.dataset.status === 'confirmed' && bookings.find(x => x.id === save.dataset.id);
+      const chat = booking ? window.open('', '_blank') : null;
+      if (chat) chat.opener = null;
       const { error } = save.dataset.done
         ? await sb.rpc('staff_mark_enquiry_handled', { p_id: save.dataset.done })
         : await sb.rpc('staff_set_booking_status', { p_id: save.dataset.id, p_status: save.dataset.status });
-      if (error) { alert('Could not save the change. Please try again.'); save.disabled = false; return; }
+      if (error) { if (chat) chat.close(); alert('Could not save the change. Please try again.'); save.disabled = false; return; }
+      if (chat) chat.location.href = confirmLink(booking);
       load();
       return;
     }
