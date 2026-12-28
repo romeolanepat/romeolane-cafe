@@ -127,22 +127,61 @@
     return ok;
   }
   const summary = () => [eventTitle && `Event: ${eventTitle}`, `Name: ${$('#name').value.trim()}`, `Date: ${niceDate(state.date)}`, `Time: ${state.time}`, `Guests: ${state.guests}`, `Floor: ${state.floor}`, state.occasion && `Occasion: ${state.occasion}`].filter(Boolean).join('\n');
+  /* ---------- advance payment ---------- */
+  async function pay(body) {
+    const { data, error } = await A.sb.functions.invoke('payments', { body });
+    if (!error) return { data };
+    let message = 'We could not reach the booking system. Please try again, or message us on WhatsApp.';
+    try { const info = await error.context.json(); if (info.error) message = info.error; } catch (_) { /* keep the general message */ }
+    return { error: { message } };
+  }
+  /* Razorpay's payment window is loaded only when someone is about to pay */
+  const checkoutReady = () => window.Razorpay ? Promise.resolve(true) : new Promise(done => {
+    const tag = document.createElement('script');
+    tag.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    tag.onload = () => done(true);
+    tag.onerror = () => { tag.remove(); done(false); };
+    document.head.appendChild(tag);
+  });
+  const checkout = (order, booking) => new Promise(done => {
+    const box = new window.Razorpay({
+      key: order.key_id, order_id: order.order_id, amount: order.amount, currency: 'INR',
+      name: 'Romeo Lane Patna', description: `Table advance · ${niceDate(state.date)}, ${state.time}`,
+      prefill: { name: booking.name, contact: booking.phone, email: booking.email || '' },
+      theme: { color: '#6B0B0C' },
+      handler: done,
+      modal: { ondismiss: () => done(null), confirm_close: true }
+    });
+    box.open();
+  });
+
   const sent = $('#sent'), grid = $('.rv-grid');
 
   $('#form').addEventListener('submit', async e => {
     e.preventDefault(); err('errForm', '');
     if (!validate()) return;
     if (!A.sb) { err('errForm', 'Booking is unavailable right now. Please message us on WhatsApp instead.'); return; }
-    const btn = $('#submitBtn'); btn.disabled = true; btn.textContent = 'Sending…';
-    const { error } = await A.sb.rpc('create_booking', { p_name: $('#name').value, p_phone: $('#phone').value, p_email: $('#email').value.trim() || null, p_date: state.date, p_time: to24(state.time), p_party: state.guests, p_floor: state.floor, p_occasion: state.occasion || null, p_notes: $('#notes').value || null, p_event: eventId });
-    btn.disabled = false; btn.textContent = 'Request this table';
+    const btn = $('#submitBtn'), label = btn.textContent;
+    const reset = () => { btn.disabled = false; btn.textContent = label; };
+    btn.disabled = true; btn.textContent = 'Opening payment…';
+    const booking = { name: $('#name').value, phone: $('#phone').value, email: $('#email').value.trim() || null, date: state.date, time: to24(state.time), party: state.guests, floor: state.floor, occasion: state.occasion || null, notes: $('#notes').value || null, event: eventId };
+    if (!(await checkoutReady())) { reset(); err('errForm', 'The payment window could not load. Check your internet and try again.'); return; }
+    const { data: order, error } = await pay({ action: 'start', booking });
     if (error) {
+      reset();
       if (/full for this day|not enough space/i.test(error.message)) { full.add(state.date); checkFull(); err('errForm', error.message); }
       else if (/time is full/i.test(error.message)) { const set = fullSlots.get(state.date) || new Set(); set.add(to24(state.time)); fullSlots.set(state.date, set); state.time = ''; $$('.chip', slots).forEach(c => c.setAttribute('aria-checked', 'false')); syncSlots(); paint(); err('errForm', error.message); }
-      else if (/not taking bookings|passed|within|between|valid|name|over 12|already/i.test(error.message)) err('errForm', error.message);
-      else err('errForm', 'We could not save your request. Please try again, or message us on WhatsApp.');
+      else err('errForm', error.message);
       return;
     }
+    const paid = await checkout(order, booking);
+    if (!paid) { pay({ action: 'release', order_id: order.order_id }); reset(); err('errForm', 'Payment was not completed, so no table has been booked.'); return; }
+    btn.textContent = 'Confirming payment…';
+    const check = await pay({ action: 'verify', order_id: paid.razorpay_order_id, payment_id: paid.razorpay_payment_id, signature: paid.razorpay_signature });
+    reset();
+    $('#sentLead').textContent = check.error
+      ? `We received your payment (reference ${paid.razorpay_payment_id}) but could not confirm it on screen. Please send us this reference on WhatsApp. Do not pay again.`
+      : `₹2,000 advance received (reference ${paid.razorpay_payment_id}). Your request stays pending until the team confirms it.`;
     const text = 'Hi Romeo Lane Patna, I have just requested a table on your website.\n' + summary();
     $('#msg').textContent = summary(); $('#waLink').href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(text)}`;
     $('#acctBtn').hidden = !(await A.getUser());

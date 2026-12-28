@@ -21,6 +21,7 @@
   const people = n => count(n, 'person', 'people');
   const sum = list => list.reduce((n, b) => n + b.party_size, 0);
   const wa = phone => { let d = phone.replace(/\D/g, ''); if (d.length === 10) d = '91' + d; return 'https://wa.me/' + d; };
+  const advance = b => b.payment_status === 'paid' ? `₹${(b.advance_paise / 100).toLocaleString('en-IN')} paid` : b.payment_status === 'unpaid' ? 'Not paid' : '';
   const matches = (x, q) => { const digits = q.replace(/\D/g, ''); return !q || x.name.toLowerCase().includes(q) || (!!digits && x.phone.replace(/\D/g, '').includes(digits)); };
 
   let view = 'today', bookings = [], enquiries = [], timer = null, open = null;   // open = [kind, id] shown in the side panel
@@ -70,7 +71,7 @@
     <div class="two"><button type="button" class="name">${esc(b.name)}</button><span class="muted small">${esc(b.phone)}</span></div>
     <span>${people(b.party_size)}</span>
     <span class="two muted extra">${esc([b.floor_pref === 'No preference' ? '' : b.floor_pref, b.occasion, b.events && b.events.title, b.notes].filter(Boolean).join(' · '))}</span>
-    <span class="pill ${esc(b.status)} extra">${esc(b.status)}</span>
+    <span class="extra"><span class="pill ${esc(b.status)}">${esc(b.status)}</span>${b.payment_status === 'paid' ? ' <span class="pill confirmed">paid</span>' : b.payment_status === 'unpaid' ? ' <span class="pill pending">not paid</span>' : ''}</span>
     <span class="extra">${b.status === 'pending' ? `<button type="button" class="btn primary" data-status="confirmed" data-id="${esc(b.id)}">Confirm</button>` : ''}</span>
   </div>`;
 
@@ -133,7 +134,7 @@
     const contact = `<a class="btn" href="tel:${esc(x.phone)}">Call</a><a class="btn" href="${esc(wa(x.phone))}" target="_blank" rel="noopener">WhatsApp</a>`;
     const act = (label, status, cls) => `<button type="button" class="btn wide ${cls}" data-status="${status}" data-id="${esc(x.id)}">${label}</button>`;
     const details = kind === 'b'
-      ? [['Date', esc(fmtDay(x.booking_date))], ['Time', esc(fmtTime(x.booking_time))], ['People', x.party_size], ['Seating', esc(x.floor_pref)], ['Occasion', esc(x.occasion)], ['Event', esc(x.events && x.events.title)], ['Notes', esc(x.notes)]]
+      ? [['Date', esc(fmtDay(x.booking_date))], ['Time', esc(fmtTime(x.booking_time))], ['People', x.party_size], ['Seating', esc(x.floor_pref)], ['Occasion', esc(x.occasion)], ['Event', esc(x.events && x.events.title)], ['Notes', esc(x.notes)], ['Advance', advance(x)], ['Payment ID', esc(x.razorpay_payment_id)]]
       : [['Event', esc(x.event_type)], ['Date wanted', x.event_date && esc(fmtDay(x.event_date))], ['People', x.guests], ['Budget', esc(x.budget)], ['Message', esc(x.message)]];
     const actions = kind === 'b'
       ? (x.status === 'pending' ? act('Confirm booking', 'confirmed', 'primary') : '') + (x.status === 'cancelled' ? act('Restore booking', 'pending', '') : act('Cancel booking', 'cancelled', 'danger'))
@@ -146,8 +147,8 @@
   function download() {
     /* a leading = + - @ would run as a formula in Excel, so it is written as plain text */
     const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
-    const rows = [['Date', 'Time', 'Name', 'Phone', 'Email', 'People', 'Seating', 'Occasion', 'Event', 'Notes', 'Status', 'Booked on'],
-      ...shownBookings().map(b => [b.booking_date, fmtTime(b.booking_time), b.name, b.phone, b.email, b.party_size, b.floor_pref, b.occasion, b.events && b.events.title, b.notes, b.status, fmtStamp(b.created_at)])];
+    const rows = [['Date', 'Time', 'Name', 'Phone', 'Email', 'People', 'Seating', 'Occasion', 'Event', 'Notes', 'Status', 'Booked on', 'Advance', 'Payment ID'],
+      ...shownBookings().map(b => [b.booking_date, fmtTime(b.booking_time), b.name, b.phone, b.email, b.party_size, b.floor_pref, b.occasion, b.events && b.events.title, b.notes, b.status, fmtStamp(b.created_at), advance(b), b.razorpay_payment_id])];
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
     a.download = `romeo-lane-bookings-${today()}.csv`;
