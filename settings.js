@@ -45,10 +45,22 @@
   }
 
   /* ---------- blackout dates ---------- */
+  const nextDay = d => new Date(Date.parse(d + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
+  const daysFrom = (from, to) => { const out = []; for (let d = from; d <= to && out.length <= 366; d = nextDay(d)) out.push(d); return out; };
   async function loadClosed() {
     const { data, error } = await sb.from('blackout_dates').select('*').gte('day', today()).order('day');
     if (error) { say('#closedMsg', 'Could not load the dates.', true); return; }
-    list('#closedList', data.map(r => item(esc(fmtDay(r.day)), esc(r.reason || 'Closed for bookings'), remove(`data-del="closed" data-date="${esc(r.day)}"`))), 'No blackout dates. Bookings are open every day.');
+    /* days in a row with the same reason are shown as one period */
+    const periods = [];
+    data.forEach(r => {
+      const last = periods[periods.length - 1];
+      if (last && nextDay(last.to) === r.day && (last.reason || '') === (r.reason || '')) { last.to = r.day; last.days++; }
+      else periods.push({ from: r.day, to: r.day, reason: r.reason, days: 1 });
+    });
+    list('#closedList', periods.map(p => item(
+      esc(p.days > 1 ? `${fmtDay(p.from)} to ${fmtDay(p.to)}` : fmtDay(p.from)),
+      esc(`${p.days > 1 ? p.days + ' days · ' : ''}${p.reason || 'Closed for bookings'}`),
+      remove(`data-del="closed" data-from="${esc(p.from)}" data-to="${esc(p.to)}"`))), 'No blackout dates. Bookings are open every day.');
   }
 
   /* ---------- events ---------- */
@@ -119,7 +131,7 @@
   function wire() {
     $('#setTabs').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (b) show(b.dataset.set); });
     for (let m = 12 * 60; m <= 23 * 60; m += 30) { const v = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; $('#spTime').add(new Option(fmtTime(v), v)); }
-    $('#spDay').min = $('#clDay').min = today();
+    $('#spDay').min = $('#clDay').min = $('#clEnd').min = today();
 
     $('#limitForm').addEventListener('submit', async e => {
       e.preventDefault();
@@ -138,11 +150,24 @@
       if (error) { failed('#specialMsg'); return; }
       e.target.reset(); say('#specialMsg', 'Saved.'); loadLimits();
     });
+    $('#clDay').addEventListener('change', () => { $('#clEnd').min = $('#clDay').value || today(); });
     $('#closedForm').addEventListener('submit', async e => {
       e.preventDefault();
-      const { error } = await sb.from('blackout_dates').upsert({ day: $('#clDay').value, reason: $('#clWhy').value.trim() || null });
+      say('#closedMsg', '');
+      const from = $('#clDay').value, to = $('#clEnd').value || from, reason = $('#clWhy').value.trim() || null;
+      if (!from) { say('#closedMsg', 'Choose the first date.', true); return; }
+      if (to < from) { say('#closedMsg', 'The last date is before the first date.', true); return; }
+      const days = daysFrom(from, to);
+      if (days.length > 366) { say('#closedMsg', 'Close one year at most at a time.', true); return; }
+      const btn = $('#clSave'); btn.disabled = true;
+      /* closing does not cancel bookings already made, so say how many there are */
+      const made = await sb.from('bookings').select('id').gte('booking_date', from).lte('booking_date', to).neq('status', 'cancelled');
+      const n = (made.data || []).length;
+      if (n && !confirm(`${n} ${n === 1 ? 'booking is' : 'bookings are'} already made in these dates. Closing does not cancel ${n === 1 ? 'it' : 'them'}, so please contact the guests. Close the dates?`)) { btn.disabled = false; return; }
+      const { error } = await sb.from('blackout_dates').upsert(days.map(day => ({ day, reason })));
+      btn.disabled = false;
       if (error) { failed('#closedMsg'); return; }
-      e.target.reset(); say('#closedMsg', 'Saved. No one can book that day.'); loadClosed();
+      e.target.reset(); say('#closedMsg', `Saved. No one can book ${days.length === 1 ? 'that day' : `these ${days.length} days`}.`); loadClosed();
     });
 
     $('#newEvent').addEventListener('click', () => eventForm(null));
@@ -191,13 +216,13 @@
       if (edit) { eventForm(events.find(x => x.id === edit.dataset.edit)); return; }
       const b = e.target.closest('[data-del]');
       if (!b) return;
-      const { del, date: day, slot, id } = b.dataset;
-      const what = { day: 'this special limit', slot: 'this special limit', closed: 'this blackout date', event: 'this event', photo: 'this photo' }[del];
+      const { del, date: day, slot, id, from, to } = b.dataset;
+      const what = { day: 'this special limit', slot: 'this special limit', closed: from === to ? 'this blackout date' : 'this whole closed period', event: 'this event', photo: 'this photo' }[del];
       if (!confirm(`Delete ${what}?`)) return;
       let r, files = [];
       if (del === 'day') r = await sb.from('booking_caps').delete().eq('day', day);
       if (del === 'slot') r = await sb.from('slot_caps').delete().eq('day', day).eq('slot', slot);
-      if (del === 'closed') r = await sb.from('blackout_dates').delete().eq('day', day);
+      if (del === 'closed') r = await sb.from('blackout_dates').delete().gte('day', from).lte('day', to);
       if (del === 'event') { const x = events.find(v => v.id === id); if (x && x.image_path) files = [x.image_path]; r = await sb.from('events').delete().eq('id', id); }
       if (del === 'photo') { const x = photos.find(v => v.id === id); if (x) files = [x.path, x.path.replace(/^full\//, 'thumb/')]; r = await sb.from('gallery_photos').delete().eq('id', id); }
       if (r.error) { alert('Could not delete. Please try again.'); return; }
