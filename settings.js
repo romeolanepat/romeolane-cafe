@@ -24,22 +24,37 @@
   const item = (title, sub, actions) => `<div class="item"><div><strong>${title}</strong><span class="muted small">${sub}</span></div><div class="item-act">${actions}</div></div>`;
   const remove = data => `<button type="button" class="link danger" ${data}>Delete</button>`;
 
-  /* ---------- booking limits ---------- */
+  /* ---------- booking limits (always counted in guests) ---------- */
+  const share = (capacity, percent) => Math.floor(capacity * percent / 100);
+  const showResult = () => { $('#capResult').textContent = `Online bookings: ${share(+$('#capDay').value, +$('#capWeekday').value)} guests on a weekday (Mon to Fri), ${share(+$('#capDay').value, +$('#capWeekend').value)} at the weekend (Sat and Sun).`; };
+  /* dates in a row with the same limit are shown, and deleted, as one period */
+  function periods(rows, same) {
+    const out = [];
+    rows.forEach(r => {
+      const last = out.find(p => same(p.row, r) && nextDay(p.to) === r.day);
+      if (last) { last.to = r.day; last.days++; } else out.push({ row: r, from: r.day, to: r.day, days: 1 });
+    });
+    return out;
+  }
+  const periodName = p => p.days > 1 ? `${fmtDay(p.from)} to ${fmtDay(p.to)}` : fmtDay(p.from);
   async function loadLimits() {
     const t = today();
     const [st, days, slots] = await Promise.all([
-      sb.from('settings').select('key,value').in('key', ['default_daily_cap', 'cap_unit', 'default_slot_cap']),
+      sb.from('settings').select('key,value').in('key', ['default_daily_cap', 'weekday_percent', 'weekend_percent', 'default_slot_cap']),
       sb.from('booking_caps').select('*').gte('day', t).order('day'),
       sb.from('slot_caps').select('*').gte('day', t).order('day').order('slot')]);
     if (st.error || days.error || slots.error) { say('#limitMsg', 'Could not load the limits.', true); return; }
     const S = Object.fromEntries(st.data.map(r => [r.key, r.value]));
-    const unit = S.cap_unit === 'guests' ? 'guests' : 'tables';
-    $('#capUnit').value = unit;
-    $('#capDay').value = S.default_daily_cap ?? 30;
+    $('#capDay').value = S.default_daily_cap ?? 180;
+    $('#capWeekday').value = S.weekday_percent ?? 70;
+    $('#capWeekend').value = S.weekend_percent ?? 50;
     $('#capSlot').value = S.default_slot_cap ?? '';
+    showResult();
     const special = [
-      ...days.data.map(r => ({ k: r.day, html: item(esc(fmtDay(r.day)), `Whole day: ${r.max_bookings} ${unit}`, remove(`data-del="day" data-date="${esc(r.day)}"`)) })),
-      ...slots.data.map(r => ({ k: r.day + r.slot, html: item(esc(fmtDay(r.day)), `${esc(fmtTime(r.slot))}: ${r.max_count} ${unit}`, remove(`data-del="slot" data-date="${esc(r.day)}" data-slot="${esc(r.slot)}"`)) }))
+      ...periods(days.data, (a, b) => a.max_bookings === b.max_bookings).map(p => ({ k: p.from, html: item(esc(periodName(p)),
+        `${p.days > 1 ? p.days + ' days · ' : ''}Whole day: ${p.row.max_bookings} guests`, remove(`data-del="day" data-from="${esc(p.from)}" data-to="${esc(p.to)}"`)) })),
+      ...periods(slots.data, (a, b) => a.slot === b.slot && a.max_count === b.max_count).map(p => ({ k: p.from + p.row.slot, html: item(esc(periodName(p)),
+        `${p.days > 1 ? p.days + ' days · ' : ''}${esc(fmtTime(p.row.slot))}: ${p.row.max_count} guests`, remove(`data-del="slot" data-from="${esc(p.from)}" data-to="${esc(p.to)}" data-slot="${esc(p.row.slot)}"`)) }))
     ].sort((a, b) => a.k.localeCompare(b.k)).map(x => x.html);
     list('#specialList', special, 'No special limits. Every day uses the normal limit above.');
   }
@@ -130,26 +145,40 @@
 
   function wire() {
     $('#setTabs').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (b) show(b.dataset.set); });
-    for (let m = 12 * 60; m <= 23 * 60; m += 30) { const v = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; $('#spTime').add(new Option(fmtTime(v), v)); }
-    $('#spDay').min = $('#clDay').min = $('#clEnd').min = today();
+    /* the same two-hour times guests can book */
+    for (let h = 12; h <= 22; h += 2) { const v = `${h}:00`; $('#spTime').add(new Option(fmtTime(v), v)); }
+    $('#spDay').min = $('#spEnd').min = $('#clDay').min = $('#clEnd').min = today();
+    $('#spDay').addEventListener('change', () => { $('#spEnd').min = $('#spDay').value || today(); });
+    ['#capDay', '#capWeekday', '#capWeekend'].forEach(id => $(id).addEventListener('input', showResult));
 
     $('#limitForm').addEventListener('submit', async e => {
-      e.preventDefault();
+      e.preventDefault(); say('#limitMsg', '');
       const slot = $('#capSlot').value.trim();
       const { error } = await sb.from('settings').upsert([
-        { key: 'cap_unit', value: $('#capUnit').value },
+        { key: 'cap_unit', value: 'guests' },
         { key: 'default_daily_cap', value: Number($('#capDay').value) },
+        { key: 'weekday_percent', value: Number($('#capWeekday').value) },
+        { key: 'weekend_percent', value: Number($('#capWeekend').value) },
         { key: 'default_slot_cap', value: slot === '' ? null : Number(slot) }]);
       if (error) { failed('#limitMsg'); return; }
       say('#limitMsg', 'Saved.'); loadLimits();
     });
     $('#specialForm').addEventListener('submit', async e => {
-      e.preventDefault();
-      const day = $('#spDay').value, slot = $('#spTime').value, max = Number($('#spMax').value);
-      const { error } = slot ? await sb.from('slot_caps').upsert({ day, slot, max_count: max }) : await sb.from('booking_caps').upsert({ day, max_bookings: max });
+      e.preventDefault(); say('#specialMsg', '');
+      const from = $('#spDay').value, to = $('#spEnd').value || from, slot = $('#spTime').value, max = Number($('#spMax').value);
+      if (!from) { say('#specialMsg', 'Choose the first date.', true); return; }
+      if (to < from) { say('#specialMsg', 'The last date is before the first date.', true); return; }
+      const days = daysFrom(from, to);
+      if (days.length > 366) { say('#specialMsg', 'Change one year at most at a time.', true); return; }
+      const btn = $('#spSave'); btn.disabled = true;
+      const { error } = slot
+        ? await sb.from('slot_caps').upsert(days.map(day => ({ day, slot, max_count: max })))
+        : await sb.from('booking_caps').upsert(days.map(day => ({ day, max_bookings: max })));
+      btn.disabled = false;
       if (error) { failed('#specialMsg'); return; }
-      e.target.reset(); say('#specialMsg', 'Saved.'); loadLimits();
+      e.target.reset(); say('#specialMsg', `Saved for ${days.length} ${days.length === 1 ? 'day' : 'days'}.`); loadLimits();
     });
+
     $('#clDay').addEventListener('change', () => { $('#clEnd').min = $('#clDay').value || today(); });
     $('#closedForm').addEventListener('submit', async e => {
       e.preventDefault();
@@ -216,12 +245,12 @@
       if (edit) { eventForm(events.find(x => x.id === edit.dataset.edit)); return; }
       const b = e.target.closest('[data-del]');
       if (!b) return;
-      const { del, date: day, slot, id, from, to } = b.dataset;
+      const { del, slot, id, from, to } = b.dataset;
       const what = { day: 'this special limit', slot: 'this special limit', closed: from === to ? 'this blackout date' : 'this whole closed period', event: 'this event', photo: 'this photo' }[del];
       if (!confirm(`Delete ${what}?`)) return;
       let r, files = [];
-      if (del === 'day') r = await sb.from('booking_caps').delete().eq('day', day);
-      if (del === 'slot') r = await sb.from('slot_caps').delete().eq('day', day).eq('slot', slot);
+      if (del === 'day') r = await sb.from('booking_caps').delete().gte('day', from).lte('day', to);
+      if (del === 'slot') r = await sb.from('slot_caps').delete().eq('slot', slot).gte('day', from).lte('day', to);
       if (del === 'closed') r = await sb.from('blackout_dates').delete().gte('day', from).lte('day', to);
       if (del === 'event') { const x = events.find(v => v.id === id); if (x && x.image_path) files = [x.image_path]; r = await sb.from('events').delete().eq('id', id); }
       if (del === 'photo') { const x = photos.find(v => v.id === id); if (x) files = [x.path, x.path.replace(/^full\//, 'thumb/')]; r = await sb.from('gallery_photos').delete().eq('id', id); }
