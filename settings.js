@@ -145,8 +145,8 @@
 
   function wire() {
     $('#setTabs').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (b) show(b.dataset.set); });
-    /* the same two-hour times guests can book */
-    for (let h = 12; h <= 22; h += 2) { const v = `${h}:00`; $('#spTime').add(new Option(fmtTime(v), v)); }
+    /* the same times guests can book, every hour and a half */
+    for (let m = 12 * 60; m <= 22.5 * 60; m += 90) { const v = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; $('#spTime').add(new Option(fmtTime(v), v)); }
     $('#spDay').min = $('#spEnd').min = $('#clDay').min = $('#clEnd').min = today();
     $('#spDay').addEventListener('change', () => { $('#spEnd').min = $('#spDay').value || today(); });
     ['#capDay', '#capWeekday', '#capWeekend'].forEach(id => $(id).addEventListener('input', showResult));
