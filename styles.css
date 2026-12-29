@@ -571,3 +571,12 @@ html.login-on .nav>.nav-acct+.btn{margin-left:0}
 .pay-agree a{text-decoration:underline}
 .legal .prices{border-collapse:collapse;margin:0 0 16px;min-width:16rem}
 .legal .prices th,.legal .prices td{border:1px solid var(--line);padding:6px 18px;text-align:left}
+
+/* private events link on the right of the header (the phone menu already lists it) */
+.nav-events{font:500 .78rem var(--sans);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;padding:6px 0;border-bottom:1px solid transparent}
+.nav>.nav-events{margin-left:auto}
+.nav>.nav-events+.btn{margin-left:0}
+html.login-on .nav>.nav-acct+.nav-events{margin-left:0}
+.nav-events:hover,.nav-events[aria-current]{border-bottom-color:currentColor}
+@media (max-width:1200px){.nav>.nav-events{font-size:.68rem;letter-spacing:.08em}}
+@media (max-width:900px){.nav>.nav-events{display:none}.nav>.nav-events+.btn{margin-left:auto}}
