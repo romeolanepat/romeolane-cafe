@@ -28,6 +28,20 @@
     + (b.payment_status === 'paid' ? ` We have received your ₹${(b.advance_paise / 100).toLocaleString('en-IN')} advance (ref. ${b.razorpay_payment_id}).` : '')
     + ' Address: 1st & 2nd Floor, B-9, SK Puri, Boring Road. See you soon!');
   const newestFirst = (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at);
+  /* opens a new message in Gmail in the browser, ready to send */
+  const gmail = (to, subject, body) => 'https://mail.google.com/mail/?view=cm&fs=1&' + new URLSearchParams({ to, su: subject || '', body: body || '' });
+  const SIGN = '\n\nWarm regards,\nTeam Romeo Lane Patna\n1st & 2nd Floor, B-9, SK Puri, Boring Road, Patna\n+91 91999 66935';
+  const eventText = x => `your ${x.event_type === 'Other' ? 'private event' : x.event_type.toLowerCase() + ' event'} at Romeo Lane Patna is booked`
+    + `${x.event_date ? ' for ' + fmtDay(x.event_date) : ''}, for ${people(x.guests)}.`;
+  const acceptEmail = x => gmail(x.email, 'Your private event at Romeo Lane Patna is booked',
+    `Dear ${x.name},\n\nThank you for choosing Romeo Lane. We are happy to tell you that your enquiry has been accepted and ${eventText(x)}`
+    + '\n\nOur team will be in touch to plan the menu, timing and arrangements. If you need to change anything, reply to this email or message us on WhatsApp.' + SIGN);
+  const tableEmail = b => gmail(b.email, 'Your table at Romeo Lane Patna is confirmed',
+    `Dear ${b.name},\n\nYour table is confirmed for ${fmtDay(b.booking_date)}, ${fmtTime(b.booking_time)}, ${people(b.party_size)}.`
+    + (b.payment_status === 'paid' ? ` We have received your ₹${(b.advance_paise / 100).toLocaleString('en-IN')} advance (ref. ${b.razorpay_payment_id}).` : '')
+    + '\n\nWe look forward to seeing you.' + SIGN);
+  const acceptChat = x => wa(x.phone) + '?text=' + encodeURIComponent(
+    `Hi ${x.name}, this is Romeo Lane Patna. Your enquiry has been accepted and ${eventText(x)} We will be in touch to plan the details.`);
   const matches = (x, q) => { const digits = q.replace(/\D/g, ''); return !q || x.name.toLowerCase().includes(q) || (!!digits && x.phone.replace(/\D/g, '').includes(digits)); };
 
   let view = 'today', bookings = [], enquiries = [], timer = null, open = null;   // open = [kind, id] shown in the side panel
@@ -141,7 +155,11 @@
     const x = (kind === 'b' ? bookings : enquiries).find(r => r.id === id);
     if (!x) { $('#panel').close(); return; }
     const info = rows => '<dl>' + rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('') + '</dl>';
-    const contact = `<a class="btn" href="tel:${esc(x.phone)}">Call</a><a class="btn" href="${esc(wa(x.phone))}" target="_blank" rel="noopener">WhatsApp</a>`;
+    const link = (url, label) => `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${label}</a>`;
+    const mail = !x.email ? '<button type="button" class="btn" disabled>No email given</button>'
+      : kind === 'e' ? link(acceptEmail(x), 'Email acceptance')
+      : link(x.status === 'confirmed' ? tableEmail(x) : gmail(x.email), x.status === 'confirmed' ? 'Email confirmation' : 'Email');
+    const contact = mail + link(kind === 'e' ? acceptChat(x) : wa(x.phone), 'WhatsApp');
     const act = (label, status, cls) => `<button type="button" class="btn wide ${cls}" data-status="${status}" data-id="${esc(x.id)}">${label}</button>`;
     const details = kind === 'b'
       ? [['Date', esc(fmtDay(x.booking_date))], ['Time', esc(fmtTime(x.booking_time))], ['People', x.party_size], ['Seating', esc(x.floor_pref)], ['Occasion', esc(x.occasion)], ['Event', esc(x.events && x.events.title)], ['Notes', esc(x.notes)], ['Advance', advance(x)], ['Payment ID', esc(x.razorpay_payment_id)]]
