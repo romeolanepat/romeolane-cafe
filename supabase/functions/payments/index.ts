@@ -6,8 +6,10 @@
 // Secrets (Supabase → Edge Functions → Secrets): RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const ADVANCE_PAISE = 200000; // ₹2,000 per table
-const HOLD_MINUTES = 15;      // an unpaid booking is released after this
+const HOLD_MINUTES = 15; // an unpaid booking is released after this
+
+/* advance in paise: ₹500 for one guest, then ₹500 per head less ₹1 (₹999 for two, ₹1,499 for three, and so on) */
+const advancePaise = (guests: number) => (guests === 1 ? 500 : guests * 500 - 1) * 100;
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -35,11 +37,12 @@ const env = (...names: string[]) => names.map((n) => Deno.env.get(n)?.trim()).fi
 const db = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
 /* a paid booking is restored even if its hold had already run out */
-async function markPaid(orderId: string, paymentId: string) {
+async function markPaid(orderId: string, paymentId: string, amount?: number) {
   const sb = db();
-  const { data: b, error } = await sb.from("bookings").select("id,status,payment_status").eq("razorpay_order_id", orderId).maybeSingle();
+  const { data: b, error } = await sb.from("bookings").select("id,status,payment_status,advance_paise").eq("razorpay_order_id", orderId).maybeSingle();
   if (error) throw error;
   if (!b) return false;
+  if (amount !== undefined && amount !== b.advance_paise) return false;
   if (b.payment_status === "paid") return true;
   const { error: e2 } = await sb.from("bookings").update({
     payment_status: "paid", razorpay_payment_id: paymentId, paid_at: new Date().toISOString(),
@@ -61,8 +64,8 @@ Deno.serve(async (req) => {
       if (!secret || !same(await hmac(secret, raw), signature)) return json({ error: "Bad signature" }, 401);
       const event = JSON.parse(raw);
       const pay = event?.payload?.payment?.entity;
-      if ((event.event === "payment.captured" || event.event === "order.paid") && pay?.order_id && pay.amount === ADVANCE_PAISE) {
-        await markPaid(pay.order_id, pay.id);
+      if ((event.event === "payment.captured" || event.event === "order.paid") && pay?.order_id) {
+        await markPaid(pay.order_id, pay.id, pay.amount);
       }
       return json({ ok: true });
     }
@@ -98,12 +101,19 @@ Deno.serve(async (req) => {
         p_floor: b.floor, p_occasion: b.occasion, p_notes: b.notes, p_event: b.event,
       });
       if (error) return json({ error: error.message }, 400);
-      await sb.from("bookings").update({ payment_status: "unpaid", advance_paise: ADVANCE_PAISE }).eq("id", made.id);
+      /* the price follows the guest count actually saved, not what the browser says it is */
+      const { data: saved, error: e1 } = await sb.from("bookings").select("party_size").eq("id", made.id).single();
+      const amount = saved ? advancePaise(saved.party_size) : 0;
+      const { error: e2 } = e1 ? { error: e1 } : await sb.from("bookings").update({ payment_status: "unpaid", advance_paise: amount }).eq("id", made.id);
+      if (e2) {
+        await sb.from("bookings").update({ status: "cancelled" }).eq("id", made.id);
+        throw e2;
+      }
 
       const res = await fetch("https://api.razorpay.com/v1/orders", {
         method: "POST",
         headers: { Authorization: "Basic " + btoa(`${keyId}:${keySecret}`), "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: ADVANCE_PAISE, currency: "INR", receipt: made.id, payment_capture: 1, notes: { booking_id: made.id } }),
+        body: JSON.stringify({ amount, currency: "INR", receipt: made.id, payment_capture: 1, notes: { booking_id: made.id } }),
       });
       if (!res.ok) {
         console.error("Razorpay order failed", res.status, await res.text());
@@ -113,7 +123,7 @@ Deno.serve(async (req) => {
       const order = await res.json();
       const { error: e3 } = await sb.from("bookings").update({ razorpay_order_id: order.id }).eq("id", made.id);
       if (e3) throw e3;
-      return json({ order_id: order.id, key_id: keyId, amount: ADVANCE_PAISE });
+      return json({ order_id: order.id, key_id: keyId, amount });
     }
 
     return json({ error: "Unknown request" }, 400);
