@@ -27,6 +27,7 @@
     `Hi ${b.name}, your table at Romeo Lane Patna is confirmed for ${fmtDay(b.booking_date)}, ${fmtTime(b.booking_time)}, ${people(b.party_size)}.`
     + (b.payment_status === 'paid' ? ` We have received your ₹${(b.advance_paise / 100).toLocaleString('en-IN')} advance (ref. ${b.razorpay_payment_id}).` : '')
     + ' Address: 1st & 2nd Floor, B-9, SK Puri, Boring Road. See you soon!');
+  const newestFirst = (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at);
   const matches = (x, q) => { const digits = q.replace(/\D/g, ''); return !q || x.name.toLowerCase().includes(q) || (!!digits && x.phone.replace(/\D/g, '').includes(digits)); };
 
   let view = 'today', bookings = [], enquiries = [], timer = null, open = null;   // open = [kind, id] shown in the side panel
@@ -73,7 +74,7 @@
 
   const row = (b, dated) => `<div class="row is-${esc(b.status)}" data-kind="b" data-id="${esc(b.id)}">
     <strong>${dated === true ? esc(onDay(b.booking_date, { day: 'numeric', month: 'short' })) + '<br>' : ''}${esc(fmtTime(b.booking_time))}</strong>
-    <div class="two"><button type="button" class="name">${esc(b.name)}</button><span class="muted small">${esc(b.phone)}</span></div>
+    <div class="two"><button type="button" class="name">${esc(b.name)}</button><span class="muted small">${esc(b.phone)}</span>${dated === true ? `<br><span class="muted small">Booked ${esc(fmtStamp(b.created_at))}</span>` : ''}</div>
     <span>${people(b.party_size)}</span>
     <span class="two muted extra">${esc([b.floor_pref === 'No preference' ? '' : b.floor_pref, b.occasion, b.events && b.events.title, b.notes].filter(Boolean).join(' · '))}</span>
     <span class="extra"><span class="pill ${esc(b.status)}">${esc(b.status)}</span>${b.payment_status === 'paid' ? ' <span class="pill confirmed">paid</span>' : b.payment_status === 'unpaid' ? ' <span class="pill pending">not paid</span>' : ''}</span>
@@ -93,7 +94,8 @@
       + stat(waiting.length, 'Waiting for confirmation', 'data-go="bookings" data-when="pending"', waiting.length > 0)
       + stat(fresh, 'New event enquiries', 'data-go="enquiries"', fresh > 0);
     $('#todayList').innerHTML = here.length ? here.map(b => row(b)).join('') : '<p class="empty">No bookings for today yet.</p>';
-    $('#nextList').innerHTML = later.length ? later.slice(0, 5).map(b => row(b, true)).join('') : '<p class="empty">Nothing booked for the coming days.</p>';
+    const latest = live.filter(b => b.booking_date >= t).sort(newestFirst).slice(0, 8);
+    $('#nextList').innerHTML = latest.length ? latest.map(b => row(b, true)).join('') : '<p class="empty">No bookings yet.</p>';
     const days = [...Array(7)].map((_, i) => addDays(t, i + 1)).map(d => ({ d, guests: sum(live.filter(b => b.booking_date === d)) }));
     const max = Math.max(1, ...days.map(x => x.guests));
     $('#week').innerHTML = days.map(x => `<li><button type="button" data-day="${x.d}"><span>${esc(onDay(x.d, { weekday: 'short', day: 'numeric', month: 'short' }))}</span><i style="--w:${Math.round(x.guests / max * 100)}%"></i><small>${x.guests ? people(x.guests) : '-'}</small></button></li>`).join('');
@@ -102,12 +104,15 @@
   function shownBookings() {
     const t = today(), day = $('#day').value, when = $('#when').value, q = $('#q').value.trim().toLowerCase();
     const list = bookings.filter(b => (day ? b.booking_date === day : when === 'all' || (when === 'past' ? b.booking_date < t : b.booking_date >= t && (when !== 'pending' || b.status === 'pending'))) && matches(b, q));
+    if (!day && (when === 'new' || when === 'pending')) return list.sort(newestFirst);
     return when === 'past' && !day ? list.reverse() : list;
   }
 
   function drawBookings() {
     const list = shownBookings(), live = list.filter(b => b.status !== 'cancelled');
     $('#sub').textContent = `${count(live.length, 'booking', 'bookings')}, ${people(sum(live))}`;
+    const when = $('#when').value, byArrival = !$('#day').value && (when === 'new' || when === 'pending');
+    if (byArrival) { $('#bookingList').innerHTML = list.length ? list.map(b => row(b, true)).join('') : '<p class="empty">No bookings to show.</p>'; return; }
     let last = '';
     $('#bookingList').innerHTML = list.length ? list.map(b => {
       let head = '';

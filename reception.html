@@ -48,8 +48,8 @@
       <div class="stats" id="stats"></div>
       <div class="cols">
         <div class="stack">
+          <div class="card flush"><h2>Latest bookings</h2><div id="nextList"></div></div>
           <div class="card flush"><h2>Today’s guests</h2><div id="todayList"></div></div>
-          <div class="card flush"><h2>Coming up</h2><div id="nextList"></div></div>
         </div>
         <div class="card"><h2>Next 7 days</h2><ul class="week" id="week"></ul></div>
       </div>
@@ -58,7 +58,7 @@
     <section id="v-bookings" hidden>
       <div class="toolbar">
         <input type="search" id="q" placeholder="Search name or phone" aria-label="Search name or phone">
-        <select id="when" aria-label="Which bookings"><option value="upcoming">Upcoming</option><option value="pending">Waiting to confirm</option><option value="past">Past</option><option value="all">All</option></select>
+        <select id="when" aria-label="Which bookings"><option value="new">Newest first</option><option value="upcoming">By visit date</option><option value="pending">Waiting to confirm</option><option value="past">Past</option><option value="all">All</option></select>
         <input type="date" id="day" aria-label="Pick a date">
         <button type="button" class="link" id="csv">Export to Excel</button>
       </div>
