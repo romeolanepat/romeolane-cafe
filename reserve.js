@@ -13,13 +13,13 @@
 
   const fmt = (h, m) => `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
   const to24 = v => { const [t, ap] = v.split(' '); let [h, m] = t.split(':').map(Number); if (ap === 'PM' && h < 12) h += 12; if (ap === 'AM' && h === 12) h = 0; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`; };
-  const groups = [['Lunch', 12, 15.5], ['Evening', 16, 19.5], ['Night', 20, 22.5]];
+  const groups = [['Lunch', 12, 14], ['Evening', 16, 18], ['Night', 20, 22]];   // a table every two hours
   const slots = $('#slots');
   groups.forEach(([label, from, to]) => {
     const g = document.createElement('div'); g.className = 'slot-group';
     g.innerHTML = `<span class="slot-label">${label}</span>`;
     const row = document.createElement('div'); row.className = 'slot-row'; g.appendChild(row);
-    for (let t = from; t <= to; t += .5) {
+    for (let t = from; t <= to; t += 2) {
       const h = Math.floor(t), m = (t - h) * 60, v = fmt(h, m);
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'chip'; b.role = 'radio'; b.setAttribute('aria-checked', 'false'); b.dataset.v = v;

@@ -109,17 +109,19 @@
       <div id="s-limits" class="stack">
         <form class="card form" id="limitForm">
           <h2>Normal limit for every day</h2>
-          <label>Count by<select id="capUnit"><option value="tables">Tables (one booking = one table)</option><option value="guests">Guests</option></select></label>
-          <label>Most per day<input type="number" id="capDay" min="0" max="1000" required></label>
+          <label>Full capacity (guests)<input type="number" id="capDay" min="0" max="1000" required></label>
+          <label>Weekdays: accept (%)<input type="number" id="capWeekday" min="0" max="100" required></label>
+          <label>Weekends: accept (%)<input type="number" id="capWeekend" min="0" max="100" required></label>
           <label>Most per time slot<input type="number" id="capSlot" min="0" max="1000" placeholder="No limit"></label>
-          <button class="btn primary" type="submit">Save</button><p class="note" id="limitMsg" role="status"></p>
+          <button class="btn primary" type="submit">Save</button><p class="hint-line" id="capResult"></p><p class="note" id="limitMsg" role="status"></p>
         </form>
         <form class="card form" id="specialForm">
-          <h2>Different limit for one date</h2>
-          <label>Date<input type="date" id="spDay" required></label>
+          <h2>Different limit for chosen dates</h2>
+          <label>From<input type="date" id="spDay" required></label>
+          <label>To (leave empty for one day)<input type="date" id="spEnd"></label>
           <label>Time<select id="spTime"><option value="">Whole day</option></select></label>
-          <label>Limit<input type="number" id="spMax" min="0" max="1000" required></label>
-          <button class="btn primary" type="submit">Add</button><p class="note" id="specialMsg" role="status"></p>
+          <label>Guests who can book each day<input type="number" id="spMax" min="0" max="1000" required></label>
+          <button class="btn primary" type="submit" id="spSave">Save limit</button><p class="note" id="specialMsg" role="status"></p>
         </form>
         <div class="card flush" id="specialList"></div>
       </div>
