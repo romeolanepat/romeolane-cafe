@@ -70,7 +70,18 @@
   const niceDate = v => v ? new Date(v + 'T12:00:00Z').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
   const bump = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
   const prev = {};
+  /* must match advancePaise in the payments function, which is what is really charged */
+  const advance = n => `₹${(n === 1 ? 500 : n * 500 - 1).toLocaleString('en-IN')}`;
+  let payment = false, live = false;                            // is payment switched on for this visitor
+  function paintPrice() {
+    if (!payment) return;
+    const amount = advance(state.guests), who = `${state.guests} ${state.guests === 1 ? 'guest' : 'guests'}`;
+    $('#submitBtn').textContent = `Pay ${amount} and request table`;
+    $('#agreeSum').textContent = amount;
+    $('#payNote').textContent = (live ? '' : 'TEST MODE: no real money is taken. ') + `A ${amount} advance for ${who} holds your table. You pay securely through Razorpay. Your request stays pending until the team confirms it.`;
+  }
   function paint() {
+    paintPrice();
     state.date = dateEl.value;
     const name = $('#name').value.trim();
     const rows = { sDate: niceDate(state.date) || 'Pick a date', sTime: state.time || 'Pick a time', sGuests: `${state.guests} ${state.guests === 1 ? 'guest' : 'guests'}`, sFloor: state.floor, sName: name || '—' };
@@ -142,16 +153,14 @@
 
   /* ---------- advance payment ---------- */
   /* With test keys, payment shows only on the test link (reserve.html?testpay=1). With live keys it shows to everyone. */
-  let payment = false;
   (async () => {
     if (!A.sb) return;
     const { data } = await pay({ action: 'mode' });
     const testing = new URLSearchParams(location.search).has('testpay');
     if (!data || !data.ready || !(data.live || testing)) return;
-    payment = true;
+    payment = true; live = data.live;
     $('#agreeBox').hidden = false;
-    $('#submitBtn').textContent = 'Pay ₹2,000 and request table';
-    $('#payNote').textContent = (data.live ? '' : 'TEST MODE: no real money is taken. ') + 'A ₹2,000 advance holds your table. You pay securely through Razorpay. Your request stays pending until the team confirms it.';
+    paintPrice();
   })();
   async function pay(body) {
     const { data, error } = await A.sb.functions.invoke('payments', { body });
@@ -208,7 +217,7 @@
     reset();
     $('#sentLead').textContent = check.error
       ? `We received your payment (reference ${paid.razorpay_payment_id}) but could not confirm it on screen. Please send us this reference on WhatsApp. Do not pay again.`
-      : `₹2,000 advance received (reference ${paid.razorpay_payment_id}). Your request stays pending until the team confirms it.`;
+      : `₹${(order.amount / 100).toLocaleString('en-IN')} advance received (reference ${paid.razorpay_payment_id}). Your request stays pending until the team confirms it.`;
     finish();
   });
   $('#againBtn').addEventListener('click', () => { sent.hidden = true; grid.hidden = false; window.scrollTo({ top: 0 }); });

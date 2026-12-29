@@ -569,3 +569,5 @@ html.login-on .nav>.nav-acct+.btn{margin-left:0}
 .pay-agree[hidden]{display:none}
 .pay-agree input{width:20px;height:20px;flex:none;margin-top:2px}
 .pay-agree a{text-decoration:underline}
+.legal .prices{border-collapse:collapse;margin:0 0 16px;min-width:16rem}
+.legal .prices th,.legal .prices td{border:1px solid var(--line);padding:6px 18px;text-align:left}
