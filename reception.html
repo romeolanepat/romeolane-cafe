@@ -126,10 +126,11 @@
 
       <div id="s-closed" class="stack" hidden>
         <form class="card form" id="closedForm">
-          <h2>Close a date for bookings</h2>
-          <label>Date<input type="date" id="clDay" required></label>
+          <h2>Close dates for bookings</h2>
+          <label>From<input type="date" id="clDay" required></label>
+          <label>To (leave empty for one day)<input type="date" id="clEnd"></label>
           <label class="grow">Reason (optional)<input type="text" id="clWhy" maxlength="120" placeholder="For example: private event"></label>
-          <button class="btn primary" type="submit">Close date</button><p class="note" id="closedMsg" role="status"></p>
+          <button class="btn primary" type="submit" id="clSave">Close dates</button><p class="note" id="closedMsg" role="status"></p>
         </form>
         <div class="card flush" id="closedList"></div>
       </div>
