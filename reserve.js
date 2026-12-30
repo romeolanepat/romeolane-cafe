@@ -78,7 +78,7 @@
     const amount = advance(state.guests), who = `${state.guests} ${state.guests === 1 ? 'guest' : 'guests'}`;
     $('#submitBtn').textContent = `Pay ${amount} and request table`;
     $('#agreeSum').textContent = amount;
-    $('#payNote').textContent = (live ? '' : 'TEST MODE: no real money is taken. ') + `A ${amount} advance for ${who} holds your table. You pay securely through Razorpay. Your request stays pending until the team confirms it.`;
+    $('#payNote').textContent = (live ? '' : 'TEST MODE: no real money is taken. ') + `A ${amount} advance for ${who} holds your table. You pay securely through Razorpay, and your table is confirmed as soon as you pay.`;
   }
   function paint() {
     paintPrice();
@@ -144,8 +144,9 @@
     else if (payment || /not taking bookings|passed|within|between|valid|name|over 12|already/i.test(error.message)) err('errForm', error.message);
     else err('errForm', 'We could not save your request. Please try again, or message us on WhatsApp.');
   }
-  async function finish() {
-    const text = 'Hi Romeo Lane Patna, I have just requested a table on your website.\n' + summary();
+  async function finish(confirmed) {
+    $('#sentKicker').textContent = confirmed ? 'Table confirmed' : 'Request received';
+    const text = `Hi Romeo Lane Patna, I have just ${confirmed ? 'booked' : 'requested'} a table on your website.\n` + summary();
     $('#msg').textContent = summary(); $('#waLink').href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(text)}`;
     $('#acctBtn').hidden = !(await A.getUser());
     grid.hidden = true; sent.hidden = false; sent.scrollIntoView({ block: 'start' });
@@ -216,8 +217,8 @@
     reset();
     $('#sentLead').textContent = check.error
       ? `We received your payment (reference ${paid.razorpay_payment_id}) but could not confirm it on screen. Please send us this reference on WhatsApp. Do not pay again.`
-      : `₹${(order.amount / 100).toLocaleString('en-IN')} advance received (reference ${paid.razorpay_payment_id}). Your request stays pending until the team confirms it.`;
-    finish();
+      : `₹${(order.amount / 100).toLocaleString('en-IN')} advance received (reference ${paid.razorpay_payment_id}). Your table is confirmed.`;
+    finish(!check.error);
   });
   $('#againBtn').addEventListener('click', () => { sent.hidden = true; grid.hidden = false; window.scrollTo({ top: 0 }); });
 

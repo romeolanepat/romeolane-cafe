@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Reserve a table — Romeo Lane Patna</title>
 <meta name="claude:search" content="Table reservation page for a café and lounge. A form to pick date, time slot, number of guests, floor and occasion, with a live reservation slip that updates beside it. Submitting prepares a WhatsApp message to the restaurant. Lemon, rosewood and pale blue palette.">
-<meta name="description" content="Reserve a table at Romeo Lane Patna. Choose a date, time, party size and floor, and send the request on WhatsApp.">
+<meta name="description" content="Reserve a table at Romeo Lane Patna. Choose a date, time, party size and floor, and your table is confirmed when you pay the advance.">
 <meta name="theme-color" content="#FFF8CA">
 <link rel="canonical" href="https://www.romeolanepatna.in/reserve.html">
 <meta property="og:title" content="Reserve a table — Romeo Lane Patna">
@@ -47,7 +47,7 @@
   <div class="wrap rv-head">
     <p class="kicker dark" data-reveal>Reserve</p>
     <h1 class="big" data-split>Book your table.</h1>
-    <p class="lead" data-reveal>Pick a date, time and party size. Your request goes straight to the team, who will confirm it. Open every day, 12 PM to 11:30 PM.</p>
+    <p class="lead" data-reveal>Pick a date, time and party size. Your table is confirmed as soon as you book and pay the advance. Open every day, 12 PM to 11:30 PM.</p>
   </div>
 
   <div class="wrap rv-grid">
@@ -114,16 +114,16 @@
       <div class="submit-row" data-reveal>
         <p class="sum" id="sumLine" aria-live="polite"></p>
         <p class="err" id="errForm" role="alert"></p>
-        <button type="submit" class="btn btn-solid" id="submitBtn">Request this table</button>
+        <button type="submit" class="btn btn-solid" id="submitBtn">Book this table</button>
         <label class="pay-agree" id="agreeBox" hidden><input type="checkbox" id="agree"> <span>I understand the <span id="agreeSum"></span> advance is <strong>non-refundable</strong>, and I accept the <a href="terms.html" target="_blank">terms</a> and <a href="refunds.html" target="_blank">refund policy</a>.</span></label>
-        <p class="hint" id="payNote">Your request is held as pending until the team confirms it.</p>
+        <p class="hint" id="payNote">Your table is confirmed as soon as you pay the advance.</p>
       </div>
     </form>
 
     <aside class="rv-side">
       <div class="slip" id="slip" aria-live="polite">
         <div class="slip-top">
-          <span class="slip-k">Reservation request</span>
+          <span class="slip-k">Your reservation</span>
           <span class="slip-brand">Romeo Lane</span>
         </div>
         <div class="tear" aria-hidden="true"><i></i><i></i></div>
@@ -136,7 +136,7 @@
           <div><dt>Name</dt><dd id="sName">—</dd></div>
         </dl>
         <p class="slip-foot">Boring Road, Patna<br>Open daily 12 PM – 11:30 PM</p>
-        <span class="stamp" id="stamp" aria-hidden="true">Ready to send</span>
+        <span class="stamp" id="stamp" aria-hidden="true">Ready to book</span>
       </div>
       <p class="side-note" id="acctNote"><a href="login.html?next=reserve.html">Sign in</a> to prefill your details and keep your bookings in one place.</p>
       <p class="side-note">Prefer to talk? Call <a href="tel:+919199966935">+91 91999 66935</a> or write to <a href="mailto:romeolane.patna@gmail.com">romeolane.patna@gmail.com</a>.</p>
@@ -145,9 +145,9 @@
 
   <!-- shown after submit -->
   <div class="wrap sent" id="sent" hidden>
-    <p class="kicker dark">Request received</p>
+    <p class="kicker dark" id="sentKicker">Request received</p>
     <h2 class="big">See you on the lane.</h2>
-    <p class="lead" id="sentLead">Your request is with the team. It stays pending until they confirm it.</p>
+    <p class="lead" id="sentLead">We have your request and will confirm it with you.</p>
     <pre class="msg" id="msg"></pre>
     <div class="cta-row">
       <a class="btn btn-solid" href="account.html" id="acctBtn">View your bookings</a>
