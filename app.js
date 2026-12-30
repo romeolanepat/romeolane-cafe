@@ -636,20 +636,18 @@
 
   // menu
   const V = 'veg', N = 'nonveg';
+  // five picks from each section; the full list with prices is menu.html
   const MENU = [
     ['Small plates, vegetarian', true, [
-      ['Beetroot Tikki Chaat', V], ['Palak Patta Chaat', V], ['Falafel Mezze Platter', V],
-      ['Stuffed Tandoori Mushroom', V, 'With truffle malai cream'], ['Rajma Galouti', V], ['Roghani Paneer Tikka', V],
-      ['4 Cheese Tandoori Aloo', V], ['Pav Bhaji Bunny Chow', V], ['Mixed Bean & Avocado Tacos', V]]],
+      ['Falafel Mezze', V], ['Stuffed Tandoori Mushroom', V, 'With truffle malai cream'], ['Rajma Galouti', V], ['Roghani Paneer Tikka', V], ['Beetroot Tikki Chaat', V]]],
     ['Small plates, non-vegetarian', true, [
-      ['Kashmiri Chicken Tikka', N], ['Delhi 6 Butter Chicken', N], ['Korean BBQ Chicken Wings', N], ['Lebanese Garlic Chicken', N],
-      ['Parda Chicken Seekh', N], ['Mutton Shikampuri', N], ['Amritsari Fish & Chips', N], ['Lahori Jhinga', N, 'Prawns']]],
-    ['Mains and global', false, [
-      ['Alfredo Pasta'], ['Sushi'], ['Wood-fired Italian Pizzas'], ['Wok-tossed Asian Bowls'], ['Biryani'], ['Burgers'], ['Café classics']]],
+      ['Kashmiri Chicken Tikka', N], ['Delhi 6 Butter Chicken', N], ['Korean BBQ Chicken Wings', N], ['Mutton Shikampuri', N], ['Lahori Jhinga', N, 'Prawns']]],
+    ['Mains and global', true, [
+      ['Dal Makhani', V], ['RL Butter Chicken', N], ['Linguini Truffle Mushrooms', V], ['Spicy Chicken & Olives Pizza', N], ['Thai Green Curry', V, 'Also with chicken or prawns']]],
     ['Soups, salads and sweets', false, [
-      ['Tibetan Thukpa'], ['Tomato & Coriander Shorba'], ['Summer Melon Feta Salad'], ['RL Signature Caesar Salad'], ['Tres Leches'], ['Gulab Jamun']]],
+      ['Tibetan Thukpa'], ['RL Signature Caesar Salad'], ['Summer Melon Feta Salad'], ['Romeo Tres Leches'], ['Nut Crumble Gulab Jamun']]],
     ['Coffee and mocktails', false, [
-      ['Romeo Delight', '', 'Signature mocktail'], ['Handcrafted mocktails'], ['Smoothies'], ['Barista-style specialty coffees']]]
+      ['Romeo Sensation', '', 'Signature mocktail'], ['Botanical Lemonade'], ['Lychee Aam Cooler'], ['House Cold Coffee'], ['Strawberry Matcha Smoothie']]]
   ];
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   $('#menuList').innerHTML = MENU.map(([name, dots, items], c) =>
