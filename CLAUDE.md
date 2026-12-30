@@ -45,8 +45,8 @@ This repository is **public**: never write keys, passwords, personal emails or c
 - **Advance:** ₹500 for one guest, otherwise guests × 500 − 1 (₹999, ₹1,499, …). **Non-refundable**, with refunds only if the
   café cancels or money is taken twice or without a booking. The same formula is in `reserve.js` and in
   `supabase/functions/payments/index.ts`; change both together.
-- With test keys, payment shows **only** at `reserve.html?testpay=1`; everyone else books without paying. With live keys
-  (`rzp_live_…`) every guest is asked to pay.
+- Every guest is asked to pay on `reserve.html`, with test keys too (the owner's choice while the site has no real visitors;
+  no real money is taken and the form says TEST MODE). Live keys (`rzp_live_…`) must be in before launch.
 - Supabase secrets are saved as `Razorpay_KEY_ID` and `Razorpay_key_secret` (the function accepts either capitalisation).
 
 ## Still to do
@@ -54,7 +54,7 @@ This repository is **public**: never write keys, passwords, personal emails or c
 1. Add the Razorpay webhook (test mode first): URL `https://gkbrxrcspzavnxzfbmpk.supabase.co/functions/v1/payments`, events
    `payment.captured` and `order.paid`, secret saved as `RAZORPAY_WEBHOOK_SECRET`. Without it, a payment completed after the
    guest's browser closes is not recorded. Never tested with a real event.
-2. Require payment for online bookings once live keys are in.
+2. Make the database refuse unpaid online bookings once live keys are in (the form asks for payment, but that is in the browser).
 3. Live keys and live webhook, with the client's go-ahead, then one real payment as a test.
 4. Clear test bookings and enquiries from the database.
 
