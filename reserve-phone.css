@@ -60,3 +60,51 @@
   .pay-bar .err{margin:0 0 6px;font-size:.85rem;text-align:center}
   #form input,#form textarea,#form .field,#form .step{scroll-margin:90px 0 130px}
 }
+
+/* ---------- one question per slide (reserve-steps.js adds .wizard) ---------- */
+.wz-top,.wz-nav{display:none}
+
+@media (max-width:900px){
+  [data-page=reserve] .rv-head .kicker,[data-page=reserve] .rv-head .lead{display:none}
+  .rv-grid.wizard .wz-top{display:block;order:-2;padding:4px 0 16px}
+  .wz-count{font:600 .74rem var(--sans);letter-spacing:.08em;color:var(--muted)}
+  .wz-bar{height:6px;background:var(--line);margin-top:8px;border-radius:9px;overflow:hidden}
+  .wz-bar i{display:block;height:100%;background:var(--rose);transition:width .45s var(--ease)}
+  .wz-q{font-size:1.7rem;font-weight:380;margin-top:22px;outline:0}
+
+  #form.wizard [data-reveal]{opacity:1;transform:none;transition:none}
+  #form.wizard .step{background:none;border:0;padding:0;margin:0}
+  #form.wizard .step:not(.has-now),#form.wizard .field:not(.now){display:none}
+  /* the big question above replaces the headings and labels */
+  #form.wizard .step legend,#form.wizard .field>label,#form.wizard .field>.lab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #form.wizard .field{margin:0;animation:wz-in .35s var(--ease)}
+  #form.wizard .floors-pick{padding:0}
+  #form.wizard .chips .chip{min-height:48px;padding:.6em 1.2em}
+  @keyframes wz-in{from{opacity:0;transform:translateX(28px)}}
+
+  #form.wizard .wz-nav{display:flex;gap:10px;margin-top:26px}
+  .wz-nav .btn{flex:1}.wz-nav .btn-line{flex:0 0 34%;background:transparent}
+  .wz-nav .btn-line:hover{background:transparent;color:var(--ink)}
+  .wz-nav .btn[hidden]{display:none}
+
+  /* last slide: the booking card, then payment */
+  .rv-grid.wizard:not(.review) .submit-row,.rv-grid.wizard:not(.review) .pay-bar{display:none}
+  .rv-grid.review .wz-q{margin-bottom:0}
+  .rv-grid.review .rv-side{display:block;order:-1;position:relative;top:0}
+  .rv-grid.review .slip{padding:22px 20px 20px}
+  .rv-grid.review .tear{margin-inline:-20px}
+  .rv-grid.review .slip-body{gap:10px}
+  .rv-grid.review .slip-body dd{font-size:1.2rem}
+  .rv-grid.review .side-note{display:none}
+  .rv-grid.review .pay-bar{position:static;border:0;padding:6px 0 0;margin:0}
+  .rv-grid.review .pay-bar .sum{display:none}
+  .rv-grid.review .wz-nav{margin-top:12px}
+  .rv-grid.review .wz-nav .btn-line{flex:1}
+}
+@media (prefers-reduced-motion:reduce){#form.wizard .field{animation:none}}
+@media (max-width:900px){
+  .rv-grid.wizard{align-content:start;min-height:calc(100svh - 160px)}
+  .rv-grid.wizard .wz-nav .btn-solid:hover{background:var(--rose);transform:none}
+  .rv-grid.wizard .wz-nav .btn-line:hover{transform:none;border-color:var(--ink)}
+  .rv-grid.review .stamp{display:none}
+}
