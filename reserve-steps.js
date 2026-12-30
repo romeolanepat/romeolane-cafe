@@ -32,10 +32,9 @@
   nav.innerHTML = '<button type="button" class="btn btn-line" id="wzBack">Back</button><button type="button" class="btn btn-solid" id="wzNext">Next</button>';
   form.appendChild(nav);
 
-  let at = 0, timer = 0;
+  let at = 0;
   function label() { const s = steps[at]; $('#wzNext').textContent = s.optional && s.optional() ? 'Skip' : 'Next'; }
   function go(n, move = true) {
-    clearTimeout(timer);
     at = Math.max(0, Math.min(last, n));
     if (!phone.matches) return;
     steps.forEach((s, i) => { if (s.el) s.el.classList.toggle('now', i === at); });
@@ -55,16 +54,10 @@
     }
   }
   const next = () => { const s = steps[at]; if (!s.ok || s.ok()) go(at + 1); };
-  /* a tap that answers the question moves on by itself, after the choice has been seen */
-  const answered = () => { if (!phone.matches) return; clearTimeout(timer); timer = setTimeout(next, 300); };
-
   $('#wzNext').addEventListener('click', next);
   $('#wzBack').addEventListener('click', () => go(at - 1));
-  $('#days').addEventListener('click', e => { if (e.target.closest('.day-chip')) answered(); });
-  $('#date').addEventListener('change', answered);
-  $('#slots').addEventListener('click', e => { if (e.target.closest('.chip')) answered(); });
-  $('#occ').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; label(); if (c.getAttribute('aria-checked') === 'true') answered(); });
-  $('#floorPick').addEventListener('click', e => { if (e.target.closest('.floor-opt')) answered(); });
+  /* choosing only selects: the guest moves on with Next. The occasion button reads Skip until one is picked. */
+  $('#occ').addEventListener('click', label);
   $('#notes').addEventListener('input', label);
   form.addEventListener('keydown', e => {                          // the keyboard's Go key means Next
     if (phone.matches && e.key === 'Enter' && e.target.matches('input:not([type=checkbox])')) { e.preventDefault(); next(); }
