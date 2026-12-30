@@ -27,6 +27,10 @@
     `Hi ${b.name}, your table at Romeo Lane Patna is confirmed for ${fmtDay(b.booking_date)}, ${fmtTime(b.booking_time)}, ${people(b.party_size)}.`
     + (b.payment_status === 'paid' ? ` We have received your ₹${(b.advance_paise / 100).toLocaleString('en-IN')} advance (ref. ${b.razorpay_payment_id}).` : '')
     + ' Address: 1st & 2nd Floor, B-9, SK Puri, Boring Road. See you soon!');
+  const cancelText = b => `your table booking for ${fmtDay(b.booking_date)}, ${fmtTime(b.booking_time)}, ${people(b.party_size)} has been cancelled.`
+    + (b.payment_status === 'paid' ? ` About your ₹${(b.advance_paise / 100).toLocaleString('en-IN')} advance (ref. ${b.razorpay_payment_id}): please see our refund policy at https://www.romeolanepatna.in/refunds.html` : '');
+  const cancelChat = b => wa(b.phone) + '?text=' + encodeURIComponent(
+    `Hi ${b.name}, this is Romeo Lane Patna. We are writing to say that ${cancelText(b)} For any questions, reply here or call +91 91999 66935.`);
   const newestFirst = (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at);
   /* opens a new message in Gmail in the browser, ready to send */
   const gmail = (to, subject, body) => 'https://mail.google.com/mail/?view=cm&fs=1&' + new URLSearchParams({ to, su: subject || '', body: body || '' });
@@ -42,6 +46,8 @@
     + '\n\nWe look forward to seeing you.' + SIGN);
   const acceptChat = x => wa(x.phone) + '?text=' + encodeURIComponent(
     `Hi ${x.name}, this is Romeo Lane Patna. Your enquiry has been accepted and ${eventText(x)} We will be in touch to plan the details.`);
+  const cancelEmail = b => gmail(b.email, 'Your table booking at Romeo Lane Patna is cancelled',
+    `Dear ${b.name},\n\nWe are writing to say that ${cancelText(b)}\n\nFor any questions, reply to this email or message us on WhatsApp.` + SIGN);
   const matches = (x, q) => { const digits = q.replace(/\D/g, ''); return !q || x.name.toLowerCase().includes(q) || (!!digits && x.phone.replace(/\D/g, '').includes(digits)); };
 
   let view = 'today', bookings = [], enquiries = [], timer = null, open = null;   // open = [kind, id] shown in the side panel
@@ -92,7 +98,7 @@
     <span>${people(b.party_size)}</span>
     <span class="two muted extra">${esc([b.floor_pref === 'No preference' ? '' : b.floor_pref, b.occasion, b.events && b.events.title, b.notes].filter(Boolean).join(' · '))}</span>
     <span class="extra"><span class="pill ${esc(b.status)}">${esc(b.status)}</span>${b.payment_status === 'paid' ? ' <span class="pill confirmed">paid</span>' : b.payment_status === 'unpaid' ? ' <span class="pill pending">not paid</span>' : ''}</span>
-    <span class="extra">${b.status === 'pending' ? `<button type="button" class="btn primary" data-status="confirmed" data-id="${esc(b.id)}">Confirm</button>` : ''}</span>
+    <span class="extra"></span>
   </div>`;
 
   function drawToday() {
@@ -157,19 +163,18 @@
     const info = rows => '<dl>' + rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('') + '</dl>';
     const link = (url, label) => `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${label}</a>`;
     const mail = !x.email ? '<button type="button" class="btn" disabled>No email given</button>'
-      : kind === 'e' ? link(acceptEmail(x), 'Email acceptance')
-      : link(x.status === 'confirmed' ? tableEmail(x) : gmail(x.email), x.status === 'confirmed' ? 'Email confirmation' : 'Email');
-    const contact = mail + link(kind === 'e' ? acceptChat(x) : wa(x.phone), 'WhatsApp');
-    const act = (label, status, cls) => `<button type="button" class="btn wide ${cls}" data-status="${status}" data-id="${esc(x.id)}">${label}</button>`;
+      : kind === 'e' ? link(acceptEmail(x), 'Email acceptance') : '';
     const details = kind === 'b'
       ? [['Date', esc(fmtDay(x.booking_date))], ['Time', esc(fmtTime(x.booking_time))], ['People', x.party_size], ['Seating', esc(x.floor_pref)], ['Occasion', esc(x.occasion)], ['Event', esc(x.events && x.events.title)], ['Notes', esc(x.notes)], ['Advance', advance(x)], ['Payment ID', esc(x.razorpay_payment_id)]]
       : [['Event', esc(x.event_type)], ['Date wanted', x.event_date && esc(fmtDay(x.event_date))], ['People', x.guests], ['Budget', esc(x.budget)], ['Message', esc(x.message)]];
+    const tell = (by, label, off) => `<button type="button" class="btn wide go" data-confirm="${by}" data-id="${esc(x.id)}"${off ? ' disabled' : ''}>${label}</button>`;
     const actions = kind === 'b'
-      ? (x.status === 'confirmed' ? `<a class="btn primary wide" href="${esc(confirmLink(x))}" target="_blank" rel="noopener">Send confirmation on WhatsApp</a>` : '') + (x.status === 'pending' ? act('Confirm booking', 'confirmed', 'primary') : '') + (x.status === 'cancelled' ? act('Restore booking', 'pending', '') : act('Cancel booking', 'cancelled', 'danger'))
-      : (x.status === 'new' ? `<button type="button" class="btn primary wide" data-done="${esc(x.id)}">Mark as handled</button>` : '');
+      ? tell('wa', 'Send confirmation on WhatsApp') + tell('mail', x.email ? 'Send confirmation on email' : 'No email given', !x.email)
+        + `<button type="button" class="btn wide stop" data-cancel="${esc(x.id)}">Cancel and notify on WhatsApp or email</button>`
+      : mail + link(acceptChat(x), 'WhatsApp') + (x.status === 'new' ? `<button type="button" class="btn primary wide" data-done="${esc(x.id)}">Mark as handled</button>` : '');
     $('#panelBody').innerHTML = `<span class="pill ${esc(x.status)}">${esc(x.status)}</span><h2 id="pName">${esc(x.name)}</h2>`
       + info([['Phone', esc(x.phone)], ['Email', x.email && `<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>`], ...details, ['Received', esc(fmtStamp(x.created_at))]])
-      + `<div class="actions">${contact}${actions}</div>`;
+      + `<div class="actions">${actions}</div>`;
   }
 
   function download() {
@@ -215,24 +220,58 @@
   $('#day').addEventListener('change', draw);
   $('#csv').addEventListener('click', download);
   $('#close').addEventListener('click', () => $('#panel').close());
+  $('#askNo').addEventListener('click', () => $('#ask').close());
   $('#panel').addEventListener('close', () => { open = null; });
   $('#panel').addEventListener('click', e => { if (e.target === $('#panel')) $('#panel').close(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#app').hidden) load(); });
 
+  /* saves the new status, then opens the written message; staff press send there */
+  async function tellGuest(booking, status, url, button) {
+    button.disabled = true;
+    /* the tab has to be opened during the click itself, or the browser blocks it */
+    const tab = window.open('', '_blank');
+    if (tab) tab.opener = null;
+    if (booking.status !== status) {
+      const { error } = await sb.rpc('staff_set_booking_status', { p_id: booking.id, p_status: status });
+      if (error) { if (tab) tab.close(); alert('Could not save the change. Please try again.'); button.disabled = false; return; }
+    }
+    if (tab) tab.location.href = url; else window.location.href = url;
+    button.disabled = false;
+    load();
+  }
+  const found = id => bookings.find(x => x.id === id);
+  let cancelling = null;                                          // the booking the pop-up is about
+
   document.addEventListener('click', async e => {
-    const save = e.target.closest('[data-status],[data-done]');
+    const yes = e.target.closest('[data-confirm]');
+    if (yes) {
+      const b = found(yes.dataset.id);
+      if (!b || (b.status === 'cancelled' && !confirm('This booking was cancelled. Confirm it again?'))) return;
+      tellGuest(b, 'confirmed', yes.dataset.confirm === 'wa' ? confirmLink(b) : tableEmail(b), yes);
+      return;
+    }
+    const no = e.target.closest('[data-cancel]');
+    if (no) {
+      cancelling = found(no.dataset.cancel);
+      if (!cancelling) return;
+      $('#askWho').textContent = `${cancelling.name} · ${fmtDay(cancelling.booking_date)}, ${fmtTime(cancelling.booking_time)}`;
+      $('#askMail').disabled = !cancelling.email;
+      $('#askMail').textContent = cancelling.email ? 'Notify on email' : 'No email given';
+      $('#ask').showModal();
+      return;
+    }
+    const how = e.target.closest('[data-notify]');
+    if (how) {
+      const b = cancelling;
+      $('#ask').close();
+      if (b) tellGuest(b, 'cancelled', how.dataset.notify === 'wa' ? cancelChat(b) : cancelEmail(b), how);
+      return;
+    }
+    const save = e.target.closest('[data-done]');
     if (save) {
-      if (save.dataset.status === 'cancelled' && !confirm('Cancel this booking?')) return;
       save.disabled = true;
-      /* the tab has to be opened during the click itself, or the browser blocks it */
-      const booking = save.dataset.status === 'confirmed' && bookings.find(x => x.id === save.dataset.id);
-      const chat = booking ? window.open('', '_blank') : null;
-      if (chat) chat.opener = null;
-      const { error } = save.dataset.done
-        ? await sb.rpc('staff_mark_enquiry_handled', { p_id: save.dataset.done })
-        : await sb.rpc('staff_set_booking_status', { p_id: save.dataset.id, p_status: save.dataset.status });
-      if (error) { if (chat) chat.close(); alert('Could not save the change. Please try again.'); save.disabled = false; return; }
-      if (chat) chat.location.href = confirmLink(booking);
+      const { error } = await sb.rpc('staff_mark_enquiry_handled', { p_id: save.dataset.done });
+      if (error) { alert('Could not save the change. Please try again.'); save.disabled = false; return; }
       load();
       return;
     }

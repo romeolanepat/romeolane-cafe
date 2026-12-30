@@ -1,6 +1,6 @@
 // Table-booking advance through Razorpay. The amount is fixed here, never taken from the browser.
 //   start    holds the table (same limits as before) and creates a Razorpay order
-//   verify   checks Razorpay's signature, marks the booking paid and confirms the table
+//   verify   checks Razorpay's signature, marks the booking paid (the team then confirms it)
 //   release  frees the table if the guest closes the payment window
 //   webhook  Razorpay calls this too, so a payment counts even if the guest's browser closes
 // Secrets (Supabase → Edge Functions → Secrets): RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET
@@ -46,7 +46,7 @@ async function markPaid(orderId: string, paymentId: string, amount?: number) {
   if (b.payment_status === "paid") return true;
   const { error: e2 } = await sb.from("bookings").update({
     payment_status: "paid", razorpay_payment_id: paymentId, paid_at: new Date().toISOString(),
-    status: "confirmed", // a paid table needs no approval from the team
+    status: b.status === "cancelled" ? "pending" : b.status,
   }).eq("id", b.id);
   if (e2) throw e2;
   return true;
