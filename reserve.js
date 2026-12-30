@@ -144,10 +144,15 @@
     else if (payment || /not taking bookings|passed|within|between|valid|name|over 12|already/i.test(error.message)) err('errForm', error.message);
     else err('errForm', 'We could not save your request. Please try again, or message us on WhatsApp.');
   }
-  async function finish(confirmed) {
+  async function finish(confirmed, paid) {
     $('#sentKicker').textContent = confirmed ? 'Table confirmed' : 'Request received';
     const text = `Hi Romeo Lane Patna, I have just ${confirmed ? 'booked' : 'requested'} a table on your website.\n` + summary();
-    $('#msg').textContent = summary(); $('#waLink').href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(text)}`;
+    $('#dDate').textContent = niceDate(state.date); $('#dTime').textContent = state.time;
+    $('#dWho').textContent = [`${state.guests} ${state.guests === 1 ? 'guest' : 'guests'}`, state.floor !== 'No preference' && state.floor, state.occasion].filter(Boolean).join(' · ');
+    $('#dName').textContent = [$('#name').value.trim(), eventTitle].filter(Boolean).join(' · ');
+    $('#dPay').hidden = !paid; $('#dPay').textContent = paid ? `${paid.amount} advance paid · Ref. ${paid.ref}` : '';
+    if (confirmed) $('#sentLead').textContent = '';
+    $('#waLink').href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(text)}`;
     $('#acctBtn').hidden = !(await A.getUser());
     grid.hidden = true; sent.hidden = false; sent.scrollIntoView({ block: 'start' });
   }
@@ -215,12 +220,10 @@
     btn.textContent = 'Confirming payment…';
     const check = await pay({ action: 'verify', order_id: paid.razorpay_order_id, payment_id: paid.razorpay_payment_id, signature: paid.razorpay_signature });
     reset();
-    $('#sentLead').textContent = check.error
-      ? `We received your payment (reference ${paid.razorpay_payment_id}) but could not confirm it on screen. Please send us this reference on WhatsApp. Do not pay again.`
-      : `₹${(order.amount / 100).toLocaleString('en-IN')} advance received (reference ${paid.razorpay_payment_id}). Your table is confirmed.`;
-    finish(!check.error);
+    if (check.error) $('#sentLead').textContent = `We received your payment (reference ${paid.razorpay_payment_id}) but could not confirm it on screen. Please send us this reference on WhatsApp. Do not pay again.`;
+    finish(!check.error, !check.error && { amount: `₹${(order.amount / 100).toLocaleString('en-IN')}`, ref: paid.razorpay_payment_id });
   });
-  $('#againBtn').addEventListener('click', () => { sent.hidden = true; grid.hidden = false; window.scrollTo({ top: 0 }); });
+  $('#againBtn').addEventListener('click', () => { $('#sentLead').textContent = 'We have your request and will confirm it with you.'; sent.hidden = true; grid.hidden = false; window.scrollTo({ top: 0 }); });
 
   /* "Book this night" deep link: reserve.html?event=<id> */
   (async () => {
