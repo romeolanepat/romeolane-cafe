@@ -152,12 +152,11 @@
   }
 
   /* ---------- advance payment ---------- */
-  /* With test keys, payment shows only on the test link (reserve.html?testpay=1). With live keys it shows to everyone. */
+  /* Every guest is asked to pay, with test keys too (no real money is taken, and the form says TEST MODE). */
   (async () => {
     if (!A.sb) return;
     const { data } = await pay({ action: 'mode' });
-    const testing = new URLSearchParams(location.search).has('testpay');
-    if (!data || !data.ready || !(data.live || testing)) return;
+    if (!data || !data.ready) return;
     payment = true; live = data.live;
     $('#agreeBox').hidden = false;
     paintPrice();
