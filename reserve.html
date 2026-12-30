@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="mobile.css">
 <link rel="stylesheet" href="booked.css">
+<link rel="stylesheet" href="reserve-phone.css">
 </head>
 <body data-page="reserve" data-nav="solid">
 <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
@@ -57,6 +58,7 @@
         <legend><span>01</span> When</legend>
         <div class="field">
           <label for="date">Date</label>
+          <div class="days" id="days" role="group" aria-label="The next few days"></div>
           <input type="date" id="date" name="date" required>
           <p class="err" id="errDate" role="alert"></p>
         </div>
@@ -112,12 +114,15 @@
         </div>
       </fieldset>
 
-      <div class="submit-row" data-reveal>
+      <div class="submit-row">
+        <label class="pay-agree" id="agreeBox" hidden><input type="checkbox" id="agree"> <span>I understand the <span id="agreeSum"></span> advance is <strong>non-refundable</strong>, and I accept the <a href="terms.html" target="_blank">terms</a> and <a href="refunds.html" target="_blank">refund policy</a>.</span></label>
+        <p class="hint" id="payNote">Your table is confirmed as soon as you pay the advance.</p>
+      </div>
+      <!-- stays at the bottom of the screen on phones -->
+      <div class="pay-bar">
         <p class="sum" id="sumLine" aria-live="polite"></p>
         <p class="err" id="errForm" role="alert"></p>
         <button type="submit" class="btn btn-solid" id="submitBtn">Book this table</button>
-        <label class="pay-agree" id="agreeBox" hidden><input type="checkbox" id="agree"> <span>I understand the <span id="agreeSum"></span> advance is <strong>non-refundable</strong>, and I accept the <a href="terms.html" target="_blank">terms</a> and <a href="refunds.html" target="_blank">refund policy</a>.</span></label>
-        <p class="hint" id="payNote">Your table is confirmed as soon as you pay the advance.</p>
       </div>
     </form>
 

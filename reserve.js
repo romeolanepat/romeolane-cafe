@@ -49,6 +49,16 @@
     });
   }
 
+  /* phones: tap one of the next few days instead of opening the calendar */
+  const days = $('#days');
+  for (let i = 0; i < 5; i++) {
+    const d = addDays(istToday(), i), at = new Date(d + 'T12:00:00Z'), part = o => at.toLocaleDateString('en-IN', { ...o, timeZone: 'UTC' });
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'day-chip'; b.dataset.d = d; b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `<span>${i === 0 ? 'Today' : part({ weekday: 'short' })}</span><b>${part({ day: 'numeric' })}</b><span>${part({ month: 'short' })}</span>`;
+    b.addEventListener('click', () => { dateEl.value = d; dateEl.dispatchEvent(new Event('input')); });
+    days.appendChild(b);
+  }
+
   const occ = $('#occ');
   ['Date night', 'Birthday', 'Anniversary', 'Family', 'Friends', 'Business', 'Other'].forEach(o => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.role = 'radio'; b.setAttribute('aria-checked', 'false'); b.textContent = o;
@@ -76,13 +86,14 @@
   function paintPrice() {
     if (!payment) return;
     const amount = advance(state.guests), who = `${state.guests} ${state.guests === 1 ? 'guest' : 'guests'}`;
-    $('#submitBtn').textContent = `Pay ${amount} and request table`;
+    $('#submitBtn').textContent = `Pay ${amount} and book table`;
     $('#agreeSum').textContent = amount;
     $('#payNote').textContent = (live ? '' : 'TEST MODE: no real money is taken. ') + `A ${amount} advance for ${who} holds your table. You pay securely through Razorpay, and your table is confirmed as soon as you pay.`;
   }
   function paint() {
     paintPrice();
     state.date = dateEl.value;
+    $$('.day-chip', days).forEach(b => { b.disabled = full.has(b.dataset.d) || closed.has(b.dataset.d); b.setAttribute('aria-pressed', String(b.dataset.d === state.date)); });
     const name = $('#name').value.trim();
     const rows = { sDate: niceDate(state.date) || 'Pick a date', sTime: state.time || 'Pick a time', sGuests: `${state.guests} ${state.guests === 1 ? 'guest' : 'guests'}`, sFloor: state.floor, sName: name || '—' };
     Object.entries(rows).forEach(([id, v]) => { const el = $('#' + id); if (prev[id] !== v) { el.textContent = v; bump(el); prev[id] = v; } });
