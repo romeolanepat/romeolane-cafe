@@ -1,10 +1,10 @@
-/* Full menu page: food or drinks, veg only, and which section is in view. */
+/* Full menu page: food or drinks, and veg only. Sections open and close by themselves (<details>). */
 (() => {
   'use strict';
-  const { $, $$, onScroll } = window.RL;
+  const { $, $$ } = window.RL;
   const nav = $('#nav'), bar = $('.c-bar'), veg = $('#vegOnly');
-  const secs = $$('.c-sec'), chips = $$('.c-chips a'), tabs = $$('.c-tabs button');
-  let tab = 'food', current = '';
+  const secs = $$('.c-sec'), tabs = $$('.c-tabs button');
+  let tab = 'food';
 
   const measure = () => document.documentElement.style.setProperty('--nav-h', nav.offsetHeight + 'px');
 
@@ -13,39 +13,29 @@
     secs.forEach(s => {
       s.hidden = s.dataset.group !== tab || (only && (s.hasAttribute('data-nv') || s.hasAttribute('data-unmarked')));
       $$('li', s).forEach(li => { li.hidden = only && li.hasAttribute('data-nv'); });
+      $('.c-count', s).textContent = $$('li', s).filter(li => !li.hidden).length;
     });
-    chips.forEach(c => { c.hidden = $(c.hash).hidden; });
     tabs.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === tab)));
     $('#vegNote').hidden = !(only && tab === 'food');
-    let n = 0; secs.forEach(s => { if (!s.hidden) $('.n', s).textContent = String(++n).padStart(2, '0'); });
-    current = ''; spy();
-  }
-
-  function spy() {
-    const line = bar.getBoundingClientRect().bottom + 60;
-    const open = secs.filter(s => !s.hidden);
-    const here = [...open].reverse().find(s => s.getBoundingClientRect().top <= line) || open[0];
-    if (!here || here.id === current) return;
-    current = here.id;
-    chips.forEach(c => c.toggleAttribute('aria-current', c.hash === '#' + current));
-    const chip = chips.find(c => c.hash === '#' + current), row = chip.parentElement;
-    row.scrollTo({ left: chip.offsetLeft - 20, behavior: 'smooth' });
   }
 
   const toTop = () => { const y = bar.nextElementSibling.offsetTop - bar.offsetHeight; if (scrollY > y) scrollTo({ top: y, behavior: 'instant' }); };
-  tabs.forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; show(); toTop(); }));
-  veg.addEventListener('change', () => { show(); toTop(); });
+  tabs.forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; secs.forEach(s => { s.open = false; }); show(); toTop(); }));
+  veg.addEventListener('change', show);
 
-  // links such as menu.html#coffee open the right tab first
+  // opening a section closes the one above it, so bring the new one back into view
+  secs.forEach(s => $('summary', s).addEventListener('click', () => setTimeout(() => {
+    if (s.open && s.getBoundingClientRect().top < bar.getBoundingClientRect().bottom) s.scrollIntoView();
+  })));
+
+  // links such as menu.html#coffee open that section
   function fromHash() {
     const s = secs.find(x => '#' + x.id === location.hash);
     if (s) tab = s.dataset.group;
     show();
-    if (s && !s.hidden) s.scrollIntoView();
+    if (s && !s.hidden) { s.open = true; s.scrollIntoView(); }
   }
   addEventListener('hashchange', fromHash);
-  chips.forEach(c => c.addEventListener('click', e => { if (location.hash === c.hash) { e.preventDefault(); $(c.hash).scrollIntoView(); } }));
   addEventListener('resize', measure);
-  onScroll(spy);
   measure(); fromHash();
 })();
