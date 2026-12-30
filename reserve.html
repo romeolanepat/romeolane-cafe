@@ -144,15 +144,20 @@
   </div>
 
   <!-- shown after submit -->
-  <div class="wrap sent" id="sent" hidden>
+  <div class="wrap sent done" id="sent" hidden>
     <p class="kicker dark" id="sentKicker">Request received</p>
-    <h2 class="big">See you on the lane.</h2>
-    <p class="lead" id="sentLead">We have your request and will confirm it with you.</p>
-    <pre class="msg" id="msg"></pre>
+    <h2>See you on the lane.</h2>
+    <p class="done-note" id="sentLead">We have your request and will confirm it with you.</p>
+    <div class="done-card">
+      <p class="done-when"><span id="dDate"></span><b id="dTime"></b></p>
+      <p class="done-who" id="dWho"></p>
+      <p class="done-name" id="dName"></p>
+      <p class="done-pay" id="dPay" hidden></p>
+    </div>
     <div class="cta-row">
-      <a class="btn btn-solid" href="account.html" id="acctBtn">View your bookings</a>
-      <a class="btn btn-line" id="waLink" href="#" target="_blank" rel="noopener">Also message us on WhatsApp</a>
-      <button class="btn btn-line" type="button" id="againBtn">Book another table</button>
+      <a class="btn btn-solid" id="waLink" href="#" target="_blank" rel="noopener">Message us on WhatsApp</a>
+      <button class="done-link" type="button" id="againBtn">Book another table</button>
+      <a class="done-link" href="account.html" id="acctBtn">View your bookings</a>
     </div>
   </div>
 </main>
