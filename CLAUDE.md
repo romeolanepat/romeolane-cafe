@@ -29,9 +29,11 @@ This repository is **public**: never write keys, passwords, personal emails or c
 - Design skills and style references are only on branch `claude/tender-feynman-fxfvc3`, under `.claude/`.
 
 ## What is built
-- **Public site:** home (scroll-driven lane scene drawn on canvas in `app.js`: couple, walk, buildings), story, menu,
+- **Public site:** home (scroll-driven lane scene drawn on canvas in `app.js`: couple, walk, buildings), story, menu (`menu.html`),
   events, gallery (photos in `photos/` plus uploads), location (Leaflet map), private events enquiry, reserve, and
   terms, privacy, refunds and contact pages. Public login is switched off (`login: false` in `config.js`).
+- **Menu:** `menu.html` is the full priced food and drinks menu (static HTML, from the client's two menu PDFs). The home page
+  shows five picks in each of five sections (`MENU` in `app.js`); they are our picks, not sales data. Change both together.
 - **Admin, the only one:** `reception.html` (`reception.js`, `settings.js`), linked as "Login as admin" in the footer.
   Today, bookings (newest first), enquiries, events, gallery, settings (limits and blackout date ranges).
   Confirming a booking opens WhatsApp with the message written; enquiries have ready email and WhatsApp replies.

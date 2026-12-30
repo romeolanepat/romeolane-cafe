@@ -15,7 +15,7 @@
     const acct = document.getElementById('navAcct');
     const sheet = document.createElement('div');
     sheet.className = 'sheet'; sheet.id = 'sheet'; sheet.setAttribute('aria-label', 'Menu'); sheet.inert = true;
-    const links = [['Home', 'index.html'], ['Our story', 'about.html'], ['Menu', 'index.html#menu'], ['Events', 'events.html'], ['Gallery', 'gallery.html'], ['Private events', 'private-events.html'], ['Location', 'location.html']];
+    const links = [['Home', 'index.html'], ['Our story', 'about.html'], ['Menu', 'menu.html'], ['Events', 'events.html'], ['Gallery', 'gallery.html'], ['Private events', 'private-events.html'], ['Location', 'location.html']];
     sheet.innerHTML = '<nav aria-label="Menu">' + links.map(([t, h], i) => `<a href="${h}" style="--i:${i}">${t}</a>`).join('') + '<a class="acct" id="sheetAcct" href="login.html" style="--i:7">Sign in</a></nav>' +
       '<div class="sheet-foot"><a class="btn btn-solid" href="reserve.html">Reserve a table</a><p>Open daily, 12 PM to 11:30 PM<br>Boring Road, Patna</p></div>';
     document.body.appendChild(sheet);
