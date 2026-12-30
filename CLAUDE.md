@@ -39,6 +39,8 @@ This repository is **public**: never write keys, passwords, personal emails or c
   Confirming a booking opens WhatsApp with the message written; enquiries have ready email and WhatsApp replies.
   Staff accounts need a row in `public.staff`; Events, Gallery and Settings need a row in `public.owners`.
 - **Booking rules** (enforced in the database):
+  - A paid booking is **confirmed at once** (set by the `payments` function); the team does not approve it. Unpaid ones stay
+    pending. The unused `notify` emails still say "pending": reword them when email is set up.
   - Times every 90 minutes: 12:00, 1:30, 3:00, 4:30, 6:00, 7:30, 9:00, 10:30 PM. Café hours 12:00 PM to 11:30 PM.
   - Limit is **per day, in guests**: capacity 180, weekdays 70% (126), Saturday and Sunday 50% (90). **No per-slot limit.**
   - Online up to 12 guests, up to 90 days ahead.
