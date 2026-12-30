@@ -581,3 +581,5 @@ html.login-on .nav>.nav-acct+.nav-events{margin-left:0}
 @media (max-width:1200px){.nav>.nav-events{font-size:.68rem;letter-spacing:.08em}}
 @media (max-width:900px){.nav>.nav-events{display:none}.nav>.nav-events+.btn{margin-left:auto}}
 .menu-cta{margin-top:2rem}
+/* the Event line on the booking slip only shows when booking an event */
+#sEventRow[hidden]{display:none}
