@@ -647,7 +647,7 @@
     ['Soups, salads and sweets', false, [
       ['Tibetan Thukpa'], ['RL Signature Caesar Salad'], ['Summer Melon Feta Salad'], ['Romeo Tres Leches'], ['Nut Crumble Gulab Jamun']]],
     ['Coffee and mocktails', false, [
-      ['Romeo Sensation', '', 'Signature mocktail'], ['Botanical Lemonade'], ['Lychee Aam Cooler'], ['House Cold Coffee'], ['Strawberry Matcha Smoothie']]]
+      ['Romeo Sensation'], ['Botanical Lemonade'], ['Lychee Aam Cooler'], ['House Cold Coffee'], ['Strawberry Matcha Smoothie']]]
   ];
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   $('#menuList').innerHTML = MENU.map(([name, dots, items], c) =>
