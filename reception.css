@@ -134,3 +134,12 @@ button.stat:hover{border-color:var(--rose)}
 .photos figcaption span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:760px){.form label{flex:1;min-width:100%}.side nav button{font-size:.85rem}}
 .hint-line{flex-basis:100%;font-size:.9rem;color:var(--muted)}
+
+/* confirm in green, cancel in red, and the pop-up that asks how to tell the guest */
+.btn.go{background:#2e7d32;border-color:#2e7d32;color:#fff}
+.btn.stop{background:#b3261e;border-color:#b3261e;color:#fff}
+.actions .btn.wide{height:auto;min-height:46px;padding:10px 14px;text-align:center}
+.ask{margin:auto;width:min(360px,calc(100% - 32px));border:0;border-radius:14px;padding:24px;color:var(--ink);text-align:center}
+.ask[open]{display:grid;gap:10px}
+.ask::backdrop{background:rgba(45,18,13,.45)}
+.ask h2{font:400 1.4rem var(--serif)}

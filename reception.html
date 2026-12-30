@@ -145,6 +145,15 @@
   <div id="panelBody"></div>
 </dialog>
 
+<dialog class="ask" id="ask" aria-labelledby="askTitle">
+  <h2 id="askTitle">Cancel this booking?</h2>
+  <p class="muted" id="askWho"></p>
+  <p>Choose how to tell the guest.</p>
+  <button type="button" class="btn go" data-notify="wa">Notify on WhatsApp</button>
+  <button type="button" class="btn go" id="askMail" data-notify="mail">Notify on email</button>
+  <button type="button" class="link" id="askNo">Keep the booking</button>
+</dialog>
+
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script defer src="config.js"></script>
 <script defer src="settings.js"></script>
