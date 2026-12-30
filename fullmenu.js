@@ -16,7 +16,6 @@
       $('.c-count', s).textContent = $$('li', s).filter(li => !li.hidden).length;
     });
     tabs.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === tab)));
-    $('.c-body').classList.toggle('veg-only', only);
     $('#vegNote').hidden = !(only && tab === 'food');
   }
 
