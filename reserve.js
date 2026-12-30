@@ -233,7 +233,7 @@
     if (check.error) $('#sentLead').textContent = `We received your payment (reference ${paid.razorpay_payment_id}) but could not confirm it on screen. Please send us this reference on WhatsApp. Do not pay again.`;
     finish(!check.error && { amount: `₹${(order.amount / 100).toLocaleString('en-IN')}`, ref: paid.razorpay_payment_id });
   });
-  $('#againBtn').addEventListener('click', () => { $('#sentLead').textContent = 'We will notify you about your confirmation on WhatsApp or email.'; sent.hidden = true; grid.hidden = false; window.scrollTo({ top: 0 }); });
+  $('#againBtn').addEventListener('click', () => { $('#sentLead').textContent = 'Lovely choice! Romeo Lane will send your confirmation on WhatsApp or email very soon.'; sent.hidden = true; grid.hidden = false; window.scrollTo({ top: 0 }); });
 
   /* "Book this night" deep link: reserve.html?event=<id> */
   (async () => {
