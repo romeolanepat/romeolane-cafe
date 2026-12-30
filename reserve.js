@@ -155,6 +155,7 @@
     $('#waLink').href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(text)}`;
     $('#acctBtn').hidden = !(await A.getUser());
     grid.hidden = true; sent.hidden = false; sent.scrollIntoView({ block: 'start' });
+    sent.classList.remove('play'); void sent.offsetWidth; sent.classList.add('play');   // start the letter from the beginning
   }
 
   /* ---------- advance payment ---------- */

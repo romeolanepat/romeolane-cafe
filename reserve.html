@@ -25,6 +25,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="booked.css">
 </head>
 <body data-page="reserve" data-nav="solid">
 <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
@@ -145,18 +146,26 @@
 
   <!-- shown after submit -->
   <div class="wrap sent done" id="sent" hidden>
-    <p class="kicker dark" id="sentKicker">Request received</p>
-    <h2>See you on the lane.</h2>
-    <p class="done-note" id="sentLead">We have your request and will confirm it with you.</p>
-    <div class="done-card">
-      <p class="done-when"><span id="dDate"></span><b id="dTime"></b></p>
-      <p class="done-who" id="dWho"></p>
-      <p class="done-name" id="dName"></p>
-      <p class="done-pay" id="dPay" hidden></p>
+    <!-- an envelope flies in, its seal breaks and the booking card comes out (booked.css) -->
+    <div class="letter">
+      <div class="env env-back" aria-hidden="true"></div>
+      <div class="done-card">
+        <span class="done-logo" role="img" aria-label="Romeo Lane"></span>
+        <p class="kicker dark" id="sentKicker">Request received</p>
+        <h2>See you on the lane.</h2>
+        <p class="done-note" id="sentLead">We have your request and will confirm it with you.</p>
+        <p class="done-when"><span id="dDate"></span><b id="dTime"></b></p>
+        <p class="done-who" id="dWho"></p>
+        <p class="done-name" id="dName"></p>
+        <p class="done-pay" id="dPay" hidden></p>
+      </div>
+      <div class="env env-front" aria-hidden="true"></div>
+      <div class="env env-flap" aria-hidden="true"></div>
+      <div class="seal" aria-hidden="true"><i></i><i></i></div>
     </div>
     <div class="cta-row">
-      <a class="btn btn-solid" id="waLink" href="#" target="_blank" rel="noopener">Message us on WhatsApp</a>
-      <button class="done-link" type="button" id="againBtn">Book another table</button>
+      <a class="btn btn-solid" id="waLink" href="#" target="_blank" rel="noopener">Also message us on WhatsApp</a>
+      <button class="btn btn-line" type="button" id="againBtn">Book another table</button>
       <a class="done-link" href="account.html" id="acctBtn">View your bookings</a>
     </div>
   </div>

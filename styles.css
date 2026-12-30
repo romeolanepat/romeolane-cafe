@@ -353,20 +353,7 @@ textarea{resize:vertical}input[type=date]{max-width:18rem}
 .side-note{margin-top:18px;font-size:.92rem;color:var(--muted)}.side-note a{border-bottom:1px solid currentColor}
 .sent{padding:clamp(40px,8vh,90px) 0 clamp(80px,12vh,150px)}
 .sent .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
-/* booking done: one centred card */
-.done{max-width:520px;text-align:center;scroll-margin-top:100px}
-.done h2{font-size:clamp(2rem,5vw,3rem);font-weight:350}
-.done-note{color:var(--muted);margin-top:14px}.done-note:empty{display:none}
-.done-card{margin-top:30px;background:#FFFDEB;border:1px solid var(--line);padding:30px 24px}
-.done-when span{display:block;color:var(--muted)}
-.done-when b{display:block;font:350 clamp(2.4rem,9vw,3.2rem)/1.1 var(--serif);color:var(--rose);margin-top:4px}
-.done-who{margin-top:12px;font-weight:600}
-.done-name{color:var(--muted);font-size:.95rem}
-.done-pay{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
-.done-pay[hidden]{display:none}
-.sent.done .cta-row{flex-direction:column;align-items:center;gap:6px}
-.done-link{background:none;border:0;color:var(--ink);font:500 .92rem var(--sans);text-decoration:underline;text-underline-offset:4px;min-height:40px;display:inline-flex;align-items:center;cursor:pointer}
-.done-link[hidden]{display:none}
+
 
 /* location */
 .loc{position:relative;height:620vh;height:620svh;background:var(--blue)}
