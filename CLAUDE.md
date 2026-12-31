@@ -66,7 +66,7 @@ owner asks**, undo both:
    guest's browser closes is not recorded. Never tested with a real event.
 2. Make the database refuse unpaid online bookings once live keys are in (the form asks for payment, but that is in the browser).
 3. Live keys and live webhook, with the client's go-ahead, then one real payment as a test.
-4. Clear test bookings and enquiries from the database.
+4. Bookings, enquiries and page views were cleared on 31 December 2026 at the owner's request. Clear any new test rows before launch.
 
 **Not working or not built**
 - No booking or enquiry emails are sent (Resend is not set up). The reserve form still says the email is "for your confirmation".
