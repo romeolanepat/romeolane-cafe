@@ -12,12 +12,12 @@ This repository is **public**: never write keys, passwords, personal emails or c
 - Decided on 31 December 2026: the advance **comes off the final bill**; the website is only for advance booking (no food
   charge, no service charge); Friday is a weekday; the home page dishes are examples, never call them bestsellers.
 
-## THE SITE IS CLOSED (since 31 December 2026)
-A booking from someone the owner did not know arrived, so the owner asked to close the site. To reopen, **only when the
-owner asks**, undo both:
-1. Remove the `redirects` block from `vercel.json` (every public page now goes to `closed.html`; admin stays open).
-2. In Supabase: `drop trigger site_closed on public.bookings; drop trigger site_closed on public.enquiries;`
-   (they refuse every new booking and enquiry; `public.site_closed()` can be dropped too).
+## THE SITE IS CLOSED to the public (since 31 December 2026)
+A booking from someone the owner did not know arrived, so the owner asked to close the site. `middleware.js` sends everyone
+to `closed.html` (admin stays open) unless they opened the private test link (`?preview=<secret>`, which sets a cookie for
+30 days; `?preview=off` removes it). Only the secret's hash is in the repo. If the owner loses the link, make a new secret
+and replace `KEY_HASH`. For final testing the database lock on new bookings and enquiries was removed.
+To open the site, **only when the owner asks**: delete `middleware.js` (and drop `public.site_closed()` if unused).
 
 ## Live setup
 | What | Where |
