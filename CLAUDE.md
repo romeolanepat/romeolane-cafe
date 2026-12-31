@@ -12,6 +12,13 @@ This repository is **public**: never write keys, passwords, personal emails or c
   ("we will decide it later"). `terms.html` and `refunds.html` need updating once it is decided. Also say so when any
   change makes a policy page out of date.
 
+## THE SITE IS CLOSED (since 31 December 2026)
+A booking from someone the owner did not know arrived, so the owner asked to close the site. To reopen, **only when the
+owner asks**, undo both:
+1. Remove the `redirects` block from `vercel.json` (every public page now goes to `closed.html`; admin stays open).
+2. In Supabase: `drop trigger site_closed on public.bookings; drop trigger site_closed on public.enquiries;`
+   (they refuse every new booking and enquiry; `public.site_closed()` can be dropped too).
+
 ## Live setup
 | What | Where |
 |---|---|
