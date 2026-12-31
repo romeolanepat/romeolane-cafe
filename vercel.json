@@ -1,5 +1,8 @@
 {
   "headers": [
     { "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+  ],
+  "redirects": [
+    { "source": "/((?!closed\\.html|reception|settings\\.js|config\\.js|admin|favicon|logo|photos/).*)", "destination": "/closed.html", "permanent": false }
   ]
 }
