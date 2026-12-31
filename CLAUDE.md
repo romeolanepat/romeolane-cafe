@@ -8,9 +8,9 @@ This repository is **public**: never write keys, passwords, personal emails or c
 - Make the change, test it, push to the session branch, then **ask before publishing** to the live site.
 - Publishing = cherry-pick the commit(s) onto `origin/main` in a `git worktree` and push `HEAD:main`. Vercel deploys `main`
   in about a minute. Confirm on the live site before saying it is live.
-- **Remind them in each session:** whether the booking advance is deducted from the final bill is undecided
-  ("we will decide it later"). `terms.html` and `refunds.html` need updating once it is decided. Also say so when any
-  change makes a policy page out of date.
+- Say so when any change makes a policy page out of date.
+- Decided on 31 December 2026: the advance **comes off the final bill**; the website is only for advance booking (no food
+  charge, no service charge); Friday is a weekday; the home page dishes are examples, never call them bestsellers.
 
 ## THE SITE IS CLOSED (since 31 December 2026)
 A booking from someone the owner did not know arrived, so the owner asked to close the site. To reopen, **only when the
@@ -40,7 +40,7 @@ owner asks**, undo both:
   events, gallery (photos in `photos/` plus uploads), location (Leaflet map), private events enquiry, reserve, and
   terms, privacy, refunds and contact pages. Public login is switched off (`login: false` in `config.js`).
 - **Menu:** `menu.html` is the full priced food and drinks menu (static HTML, from the client's two menu PDFs). The home page
-  shows five picks in each of five sections (`MENU` in `app.js`); they are our picks, not sales data. Change both together.
+  shows five picks in each of five sections (`MENU` in `app.js`); they are examples, never call them bestsellers. Change both together.
 - **Admin, the only one:** `reception.html` (`reception.js`, `settings.js`), linked as "Login as admin" in the footer.
   Today, bookings (newest first), enquiries, events, gallery, settings (limits and blackout date ranges).
   Confirming a booking opens WhatsApp with the message written; enquiries have ready email and WhatsApp replies.
@@ -75,7 +75,7 @@ owner asks**, undo both:
 - Phone OTP (MSG91) was dropped: no DLT registration.
 
 **To confirm with the client**
-- Friday counts as a weekday. 10:30 PM leaves one hour before closing.
+- 10:30 PM leaves one hour before closing.
 
 ## Backend notes
 - Only the `payments` function's source is in this repo. `notify` (emails) and `send-sms` (unused) live only in Supabase.

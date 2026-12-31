@@ -88,7 +88,7 @@
     const amount = advance(state.guests), who = `${state.guests} ${state.guests === 1 ? 'guest' : 'guests'}`;
     $('#submitBtn').textContent = `Pay ${amount} and request table`;
     $('#agreeSum').textContent = amount;
-    $('#payNote').textContent = (live ? '' : 'TEST MODE: no real money is taken. ') + `A ${amount} advance for ${who} holds your table. You pay securely through Razorpay, and we will notify you about your confirmation on WhatsApp or email.`;
+    $('#payNote').textContent = (live ? '' : 'TEST MODE: no real money is taken. ') + `A ${amount} advance for ${who} holds your table and comes off your final bill. You pay securely through Razorpay, and we will notify you about your confirmation on WhatsApp or email.`;
   }
   function paint() {
     paintPrice();
