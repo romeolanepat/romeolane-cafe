@@ -87,6 +87,6 @@ To open the site, **only when the owner asks**: delete `middleware.js` (and drop
 Phases with the owner's approval after each; do not push to `main`, deploy or migrate without it. Phase 1 (booking and
 enquiry API behind Edge Functions, server switch `private.app_config.bookings_open`, tester code, Turnstile, limits) is
 **live since 1 January 2027** (migration 1a, both functions, website). `bookings_open` is **true** for the owner's testing
-behind the private link; set it to false when testing ends. Migration 1b is **not run yet**.
+behind the private link; set it to false when testing ends. Migration 1b was run on 1 January 2027: only the server can create bookings and enquiries.
 The client address comes from `cf-connecting-ip` (checked in the logs: forged headers do not replace it). Tests: `tests/phase1/run.sh` and `node tests/phase1/forms.test.js`.
 Before the first migration the owner takes a database backup kept outside the repo.
