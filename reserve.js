@@ -80,9 +80,10 @@
   const niceDate = v => v ? new Date(v + 'T12:00:00Z').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
   const bump = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
   const prev = {};
-  /* must match advancePaise in the payments function, which is what is really charged */
+  /* must match the amount book_hold sets in the database, which is what is really charged */
   const advance = n => `₹${(n === 1 ? 500 : n * 500 - 1).toLocaleString('en-IN')}`;
-  let payment = false, live = false;                            // is payment switched on for this visitor
+  let payment = false, live = false;                            // set once the server says it can take bookings
+  const guard = window.RLguard($('#guard'), 'booking');
   function paintPrice() {
     if (!payment) return;
     const amount = advance(state.guests), who = `${state.guests} ${state.guests === 1 ? 'guest' : 'guests'}`;
@@ -168,12 +169,14 @@
   }
 
   /* ---------- advance payment ---------- */
-  /* Every guest is asked to pay, with test keys too (no real money is taken, and the form says TEST MODE). */
+  /* Every booking is paid. If the server cannot take payment, no booking is made at all. */
+  const UNAVAILABLE = 'Online booking is not available right now. Please call +91 91999 66935.';
   (async () => {
     if (!A.sb) return;
     const { data } = await pay({ action: 'mode' });
-    if (!data || !data.ready) return;
+    if (!data || !data.ready || !guard.available) { err('errForm', UNAVAILABLE); $('#submitBtn').disabled = true; return; }
     payment = true; live = data.live;
+    if (!data.open) guard.askTestCode();
     $('#agreeBox').hidden = false;
     paintPrice();
   })();
@@ -211,22 +214,17 @@
     if (!validate()) return;
     if (!A.sb) { err('errForm', 'Booking is unavailable right now. Please message us on WhatsApp instead.'); return; }
     const btn = $('#submitBtn'), label = btn.textContent;
-    if (!payment) {                                            // payment not switched on: request the table as before
-      btn.disabled = true; btn.textContent = 'Sending…';
-      const { error } = await A.sb.rpc('create_booking', { p_name: $('#name').value, p_phone: $('#phone').value, p_email: $('#email').value.trim() || null, p_date: state.date, p_time: to24(state.time), p_party: state.guests, p_floor: state.floor, p_occasion: state.occasion || null, p_notes: $('#notes').value || null, p_event: eventId });
-      btn.disabled = false; btn.textContent = label;
-      if (error) { refused(error); return; }
-      return finish();
-    }
+    if (!payment) { err('errForm', UNAVAILABLE); return; }
     if (!$('#agree').checked) { err('errForm', 'Please tick the box to accept that the advance is non-refundable.'); $('#agree').focus(); return; }
-    const reset = () => { btn.disabled = false; btn.textContent = label; };
+    if (!guard.token()) { err('errForm', 'Please wait for the security check to finish, then try again.'); return; }
+    const reset = () => { btn.disabled = false; btn.textContent = label; guard.reset(); };
     btn.disabled = true; btn.textContent = 'Opening payment…';
     const booking = { name: $('#name').value, phone: $('#phone').value, email: $('#email').value.trim() || null, date: state.date, time: to24(state.time), party: state.guests, floor: state.floor, occasion: state.occasion || null, notes: $('#notes').value || null, event: eventId };
     if (!(await checkoutReady())) { reset(); err('errForm', 'The payment window could not load. Check your internet and try again.'); return; }
-    const { data: order, error } = await pay({ action: 'start', booking });
+    const { data: order, error } = await pay({ action: 'start', booking, turnstile: guard.token(), test_code: guard.testCode() });
     if (error) { reset(); refused(error); return; }
     const paid = await checkout(order, booking);
-    if (!paid) { pay({ action: 'release', order_id: order.order_id }); reset(); err('errForm', 'Payment was not completed, so no table has been booked.'); return; }
+    if (!paid) { pay({ action: 'release', order_id: order.order_id, token: order.release_token }); reset(); err('errForm', 'Payment was not completed, so no table has been booked.'); return; }
     btn.textContent = 'Confirming payment…';
     const check = await pay({ action: 'verify', order_id: paid.razorpay_order_id, payment_id: paid.razorpay_payment_id, signature: paid.razorpay_signature });
     reset();

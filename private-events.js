@@ -18,6 +18,19 @@
     if (data) { $('#peName').value = data.full_name || ''; $('#pePhone').value = data.phone || ''; }
     $('#peEmail').value = u.email || '';
   })();
+  const guard = window.RLguard($('#guard'), 'enquiry');
+  const call = async body => {
+    const { data, error } = await A.sb.functions.invoke('enquiry', { body });
+    if (!error) return { data };
+    let message = 'Could not send your enquiry. Please try again or call us.';
+    try { const info = await error.context.json(); if (info.error) message = info.error; } catch (_) { /* keep the general message */ }
+    return { error: message };
+  };
+  (async () => {
+    if (!A.sb) return;
+    const { data } = await call({ action: 'mode' });
+    if (data && !data.open) guard.askTestCode();
+  })();
   $('#peForm').addEventListener('submit', async e => {
     e.preventDefault();
     ['errType', 'errGuests', 'errName', 'errPhone', 'errEmail', 'errForm'].forEach(id => $('#' + id).textContent = '');
@@ -29,10 +42,12 @@
     const em = $('#peEmail').value.trim(); if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) fail('errEmail', 'That email does not look right.', $('#peEmail'));
     if (bad) { bad.focus(); return; }
     if (!A.sb) { $('#errForm').textContent = 'The form is unavailable right now. Please call us.'; return; }
+    if (!guard.token()) { $('#errForm').textContent = 'Please wait for the security check to finish, then send again.'; return; }
     const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
-    const { error } = await A.sb.rpc('create_enquiry', { p_name: $('#peName').value, p_phone: $('#pePhone').value, p_email: em || null, p_type: type, p_guests: g, p_date: $('#edate').value || null, p_message: $('#msg').value || null, p_budget: $('#budget').value || null });
-    btn.disabled = false;
-    if (error) { $('#errForm').textContent = /already have/i.test(error.message) ? error.message : 'Could not send your enquiry. Please try again or call us.'; return; }
+    const { error } = await call({ action: 'send', turnstile: guard.token(), test_code: guard.testCode(),
+      enquiry: { name: $('#peName').value, phone: $('#pePhone').value, email: em || null, type, guests: g, date: $('#edate').value || null, message: $('#msg').value || null, budget: $('#budget').value || null } });
+    btn.disabled = false; guard.reset();
+    if (error) { $('#errForm').textContent = error; return; }
     $('.rv-head').hidden = true; $('.pe-grid').hidden = true; $('#peSent').hidden = false; scrollTo({ top: 0 });
   });
 })();

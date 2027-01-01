@@ -62,6 +62,9 @@
 }
 
 /* ---------- one question per slide (reserve-steps.js adds .wizard) ---------- */
+/* the tester code sits with the payment step, not in a slide of its own */
+#form.wizard #guard .field{display:block;margin-bottom:12px}
+#form.wizard #guard .field>label{position:static;width:auto;height:auto;clip-path:none}
 .wz-top,.wz-nav{display:none}
 
 @media (max-width:900px){
