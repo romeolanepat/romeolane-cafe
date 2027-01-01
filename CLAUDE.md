@@ -90,5 +90,6 @@ enquiry API behind Edge Functions, server switch `private.app_config.bookings_op
 behind the private link; set it to false when testing ends. Migration 1b was run on 1 January 2027: only the server can create bookings and enquiries.
 The client address comes from `cf-connecting-ip` (checked in the logs: forged headers do not replace it). Before the first migration the owner takes a database backup kept outside the repo.
 Phase 2 (payments: one `apply_payment` function, Razorpay checked before any hold is cancelled, webhook processed once,
-refunds and alerts shown in admin, 5-minute `pg_cron` check) is written and tested, **not migrated or deployed**.
+refunds and alerts shown in admin, 5-minute `pg_cron` check) is **live since 1 January 2027** (migrations 2a, 2b, 2c and the
+function). The Razorpay webhook (test mode) is still to be added by the owner, with refund events too.
 Tests: `tests/run.sh` (server) and `node tests/phase1/forms.test.js`.
