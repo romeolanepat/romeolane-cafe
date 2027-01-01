@@ -51,9 +51,9 @@ export function guestMessage(error: { code?: string; message: string }, fallback
   return fallback;
 }
 
-export async function readBody(req: Request) {
+export async function readBody(req: Request, max = 20000) {
   const raw = await req.text();
-  if (raw.length > 20000) throw new Error("body too large");
+  if (raw.length > max) throw new Error("body too large");
   return raw;
 }
 

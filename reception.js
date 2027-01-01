@@ -21,7 +21,8 @@
   const people = n => count(n, 'person', 'people');
   const sum = list => list.reduce((n, b) => n + b.party_size, 0);
   const wa = phone => { let d = phone.replace(/\D/g, ''); if (d.length === 10) d = '91' + d; return 'https://wa.me/' + d; };
-  const advance = b => b.payment_status === 'paid' ? `₹${(b.advance_paise / 100).toLocaleString('en-IN')} paid` : b.payment_status === 'unpaid' ? 'Not paid' : '';
+  const rupees = p => '₹' + (p / 100).toLocaleString('en-IN');
+  const advance = b => b.payment_status === 'paid' ? `${rupees(b.advance_paise)} paid` + (b.refund_needed ? ' · refund needed' : b.refund_status ? ` · refund ${b.refund_status}${b.refunded_paise ? ' ' + rupees(b.refunded_paise) : ''}` : '') : b.payment_status === 'unpaid' ? 'Not paid' : '';
   /* the confirmation the guest receives: WhatsApp opens with it written, and staff press send */
   const confirmLink = b => wa(b.phone) + '?text=' + encodeURIComponent(
     `Hi ${b.name}, your table at Romeo Lane Patna is confirmed for ${fmtDay(b.booking_date)}, ${fmtTime(b.booking_time)}, ${people(b.party_size)}.`
@@ -50,7 +51,7 @@
     `Dear ${b.name},\n\nWe are writing to say that ${cancelText(b)}\n\nFor any questions, reply to this email or message us on WhatsApp.` + SIGN);
   const matches = (x, q) => { const digits = q.replace(/\D/g, ''); return !q || x.name.toLowerCase().includes(q) || (!!digits && x.phone.replace(/\D/g, '').includes(digits)); };
 
-  let view = 'today', bookings = [], enquiries = [], timer = null, open = null;   // open = [kind, id] shown in the side panel
+  let view = 'today', bookings = [], enquiries = [], alerts = [], timer = null, open = null;   // open = [kind, id] shown in the side panel
 
   /* the database returns 1,000 rows at most per request, so read in pages */
   async function all(table, columns, order) {
@@ -71,6 +72,8 @@
         all('bookings', '*, events(title)', [['booking_date', true], ['booking_time', true], ['id', true]]),
         all('enquiries', '*', [['created_at', false], ['id', true]])
       ]);
+      const money = await sb.from('payment_alerts').select('*').is('resolved_at', null).order('created_at', { ascending: false });
+      alerts = money.error ? [] : money.data;
       $('#updated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
       draw();
     } catch (_) { $('#updated').textContent = 'Could not update. Check the internet connection.'; }
@@ -101,7 +104,19 @@
     <span class="extra"></span>
   </div>`;
 
+  /* money that needs a person: shown on top of Today until marked done */
+  const ALERTS = { refund_needed: 'Refund the advance: the table could not be given', duplicate_payment: 'Paid twice: refund one payment',
+    unknown_order: 'Payment received with no booking', mismatch: 'Payment amount does not match the booking', refund_failed: 'A refund failed' };
+  function drawAlerts() {
+    $('#alertCard').hidden = !alerts.length;
+    $('#alertList').innerHTML = alerts.map(a => {
+      const b = bookings.find(x => x.id === a.booking_id);
+      return `<div class="item"><div><strong>${esc(ALERTS[a.kind] || a.kind)}</strong><span class="muted small">${esc([b && b.name, b && b.phone, a.amount_paise && '₹' + (a.amount_paise / 100).toLocaleString('en-IN'), a.razorpay_payment_id, fmtStamp(a.created_at)].filter(Boolean).join(' · '))}</span></div><button type="button" class="btn" data-alert="${esc(a.id)}">Done</button></div>`;
+    }).join('');
+  }
+
   function drawToday() {
+    drawAlerts();
     const t = today(), live = bookings.filter(b => b.status !== 'cancelled');
     const here = live.filter(b => b.booking_date === t);
     const later = live.filter(b => b.booking_date > t);
@@ -265,6 +280,14 @@
       const b = cancelling;
       $('#ask').close();
       if (b) tellGuest(b, 'cancelled', how.dataset.notify === 'wa' ? cancelChat(b) : cancelEmail(b), how);
+      return;
+    }
+    const done = e.target.closest('[data-alert]');
+    if (done) {
+      done.disabled = true;
+      const { error } = await sb.rpc('staff_resolve_alert', { p_id: Number(done.dataset.alert) });
+      if (error) { alert('Could not save the change. Please try again.'); done.disabled = false; return; }
+      load();
       return;
     }
     const save = e.target.closest('[data-done]');
