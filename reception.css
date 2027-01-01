@@ -143,3 +143,7 @@ button.stat:hover{border-color:var(--rose)}
 .ask[open]{display:grid;gap:10px}
 .ask::backdrop{background:rgba(45,18,13,.45)}
 .ask h2{font:400 1.4rem var(--serif)}
+/* payments that need a person */
+.alerts{border-color:#b3261e;margin-bottom:18px}
+.alerts>h2{color:#b3261e}
+.alerts[hidden]{display:none}

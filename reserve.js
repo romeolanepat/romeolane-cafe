@@ -228,7 +228,8 @@
     btn.textContent = 'Confirming payment…';
     const check = await pay({ action: 'verify', order_id: paid.razorpay_order_id, payment_id: paid.razorpay_payment_id, signature: paid.razorpay_signature });
     reset();
-    if (check.error) $('#sentLead').textContent = `We received your payment (reference ${paid.razorpay_payment_id}) but could not confirm it on screen. Please send us this reference on WhatsApp. Do not pay again.`;
+    if (check.error && /refund/i.test(check.error.message)) $('#sentLead').textContent = `${check.error.message} Reference: ${paid.razorpay_payment_id}.`;
+    else if (check.error) $('#sentLead').textContent = `We received your payment (reference ${paid.razorpay_payment_id}) but could not confirm it on screen. Please send us this reference on WhatsApp. Do not pay again.`;
     finish(!check.error && { amount: `₹${(order.amount / 100).toLocaleString('en-IN')}`, ref: paid.razorpay_payment_id });
   });
   $('#againBtn').addEventListener('click', () => { $('#sentLead').textContent = 'Lovely choice! Romeo Lane will send your confirmation on WhatsApp or email very soon.'; sent.hidden = true; grid.hidden = false; window.scrollTo({ top: 0 }); });

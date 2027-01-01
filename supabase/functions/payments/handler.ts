@@ -1,15 +1,14 @@
 // Table-booking advance through Razorpay. The amount is fixed by the database, never taken from the browser.
 //   start    checks the switch, rate limits and Turnstile, holds the table and creates a Razorpay order
-//   verify   checks Razorpay's signature and marks the booking paid (the team then confirms it)
-//   release  frees an unpaid hold; needs that booking's own token
-//   webhook  Razorpay calls this too, so a payment counts even if the guest's browser closes
-// Without payment keys or the Turnstile secret, no booking is made.
+//   verify   checks the signature against the order in our database, then asks Razorpay what was really paid
+//   release  frees an unpaid hold: needs that booking's own token, and only if Razorpay has no payment for it
+//   cron     every 5 minutes: checks unpaid holds and refunds with Razorpay (needs the key kept in the database)
+//   webhook  Razorpay's own message; signed, and processed once however often it arrives
+// Every payment is recorded by one database function (apply_payment), so repeats cannot do harm.
 // Secrets (Supabase → Edge Functions → Secrets): RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET,
 // TURNSTILE_SECRET_KEY
 import { clientIp, Deps, GATE, guestMessage, humanCheck, readBody, replier } from "../_shared/guard.ts";
 
-// deno-lint-ignore no-explicit-any
-type Db = any;
 const SORRY = "We could not reach the booking system. Please try again, or message us on WhatsApp.";
 
 async function hmac(secret: string, text: string) {
@@ -23,67 +22,116 @@ function same(a: string, b: string) {
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
+const hex = (bytes: Uint8Array) => [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+const randomToken = () => hex(crypto.getRandomValues(new Uint8Array(32)));
+const sha256 = async (text: string) => hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))));
+const ID = /^[a-z]+_[A-Za-z0-9]{1,40}$/;
 
-/* a paid booking is restored even if its hold had already run out */
-async function markPaid(sb: Db, orderId: string, paymentId: string, amount?: number) {
-  const { data: b, error } = await sb.from("bookings").select("id,status,payment_status,advance_paise").eq("razorpay_order_id", orderId).maybeSingle();
-  if (error) throw error;
-  if (!b) return false;
-  if (amount !== undefined && amount !== b.advance_paise) return false;
-  if (b.payment_status === "paid") return true;
-  const { error: e2 } = await sb.from("bookings").update({
-    payment_status: "paid", razorpay_payment_id: paymentId, paid_at: new Date().toISOString(),
-    status: b.status === "cancelled" ? "pending" : b.status,
-  }).eq("id", b.id);
-  if (e2) throw e2;
-  return true;
-}
+type Payment = { id: string; order_id: string; status: string; amount: number; currency: string };
+type Hold = { id: string; order: string | null; pending: boolean; age_minutes: number; hold_minutes: number };
 
-const randomToken = () => [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
-
-export const createHandler = (deps: Deps & { db: () => Db }) => async (req: Request) => {
+export const createHandler = (deps: Deps) => async (req: Request) => {
   const reply = replier(req);
   if (req.method === "OPTIONS") return reply.preflight();
   if (req.method !== "POST") return reply.json({ error: "Not allowed" }, 405);
   /* secrets are case-sensitive: accept the capitalisation they were saved with */
   const env = (...names: string[]) => names.map((n) => deps.env(n)).find(Boolean);
+  const keyId = env("RAZORPAY_KEY_ID", "Razorpay_KEY_ID");
+  const keySecret = env("RAZORPAY_KEY_SECRET", "Razorpay_key_secret");
+
+  const call = async <T>(fn: string, args: Record<string, unknown>) => {
+    const r = await deps.rpc(fn, args);
+    if (r.error) throw new Error(`${fn}: ${r.error.message}`);
+    return r.data as T;
+  };
+  const razorpay = async <T>(path: string, init?: RequestInit) => {
+    const res = await deps.fetch("https://api.razorpay.com/v1/" + path, {
+      ...init,
+      headers: { Authorization: "Basic " + btoa(`${keyId}:${keySecret}`), "Content-Type": "application/json" },
+    });
+    if (!res.ok) throw new Error(`Razorpay ${path} failed: ${res.status} ${await res.text()}`);
+    return await res.json() as T;
+  };
+  const record = (p: Payment) => call<string>("apply_payment", { p_order: p.order_id, p_payment: p.id, p_amount: p.amount, p_currency: p.currency });
+  /* asks Razorpay about an order, records a captured payment, and says whether the hold may be let go */
+  const settle = async (order: string) => {
+    const { items } = await razorpay<{ items: Payment[] }>(`orders/${order}/payments`);
+    const captured = items.filter((p) => p.status === "captured");
+    for (const p of captured) await record(p);
+    return { paid: captured.length > 0, busy: items.some((p) => p.status === "created" || p.status === "authorized") };
+  };
+
   try {
-    const raw = await readBody(req);
+    const raw = await readBody(req, 100000);
 
     const signature = req.headers.get("x-razorpay-signature");
     if (signature) {
       const secret = env("RAZORPAY_WEBHOOK_SECRET", "Razorpay_webhook_secret");
       if (!secret || !same(await hmac(secret, raw), signature)) return reply.json({ error: "Bad signature" }, 401);
       const event = JSON.parse(raw);
-      const pay = event?.payload?.payment?.entity;
-      if ((event.event === "payment.captured" || event.event === "order.paid") && pay?.order_id) {
-        await markPaid(deps.db(), pay.order_id, pay.id, pay.amount);
-      }
-      return reply.json({ ok: true });
+      const id = req.headers.get("x-razorpay-event-id") || "body-" + await sha256(raw);
+      /* a database failure throws: Razorpay gets a 500 and sends the event again */
+      const result = await call<string>("process_webhook", { p_event_id: id, p_event: String(event.event), p_data: event.payload ?? {} });
+      return reply.json({ ok: true, result });
     }
 
-    const keyId = env("RAZORPAY_KEY_ID", "Razorpay_KEY_ID");
-    const keySecret = env("RAZORPAY_KEY_SECRET", "Razorpay_key_secret");
-    const ready = Boolean(keyId && keySecret && env("TURNSTILE_SECRET_KEY"));
     const body = JSON.parse(raw);
+    const ready = Boolean(keyId && keySecret && env("TURNSTILE_SECRET_KEY"));
+
     if (body.action === "mode") {
       const { data, error } = await deps.rpc("booking_open", {});
       return reply.json({ ready: ready && !error, live: Boolean(keyId?.startsWith("rzp_live_")), open: data === true });
     }
 
+    if (!keyId || !keySecret) return reply.json({ error: "Online booking is not available right now. Please call us." }, 503);
+
+    if (body.action === "cron") {
+      if (!(await call<boolean>("cron_check", { p_key: req.headers.get("x-cron-key") ?? "" }))) return reply.json({ error: "Not allowed" }, 401);
+      let checked = 0, expired = 0, failed = 0;
+      for (const h of await call<Hold[]>("holds_to_check", { p_limit: 20 })) {
+        try {
+          const state = h.order ? await settle(h.order) : { paid: false, busy: false };
+          checked++;
+          /* a payment still "in progress" keeps its table for up to four hold periods; a later success is still recorded */
+          const due = h.pending && !state.paid && h.age_minutes >= h.hold_minutes && (!state.busy || h.age_minutes >= 4 * h.hold_minutes);
+          if (due && await call<boolean>("expire_hold", { p_booking: h.id })) expired++;
+        } catch (e) { console.error(e); failed++; }     // cannot ask Razorpay: keep the hold and try again later
+      }
+      for (const payment of await call<string[]>("refunds_to_check", { p_limit: 10 })) {
+        try {
+          const { items } = await razorpay<{ items: { id: string; amount: number; status: string }[] }>(`payments/${payment}/refunds`);
+          for (const r of items) await call("apply_refund", { p_refund: r.id, p_payment: payment, p_amount: r.amount, p_status: r.status });
+        } catch (e) { console.error(e); failed++; }
+      }
+      return reply.json({ ok: true, checked, expired, failed });
+    }
+
     if (body.action === "release") {
-      await deps.rpc("release_hold", { p_order: String(body.order_id || ""), p_token: String(body.token || "") });
+      const order = String(body.order_id || ""), token = String(body.token || "");
+      if (!ID.test(order) || !(await call<boolean>("release_allowed", { p_order: order, p_token: token }))) return reply.json({ ok: true });
+      try {
+        const state = await settle(order);
+        if (!state.paid && !state.busy) await call("release_hold", { p_order: order, p_token: token });
+      } catch (e) { console.error(e); }                 // unsure: keep the hold, the scheduled check decides
       return reply.json({ ok: true });
     }
 
-    if (!keyId || !keySecret) return reply.json({ error: "Online booking is not available right now. Please call us." }, 503);
-
     if (body.action === "verify") {
-      const { order_id, payment_id, signature: sig } = body;
-      if (!order_id || !payment_id || !sig || !same(await hmac(keySecret, `${order_id}|${payment_id}`), String(sig))) {
+      const order = String(body.order_id || ""), payment = String(body.payment_id || "");
+      const known = ID.test(order) ? await call<{ order: string; amount: number } | null>("order_info", { p_order: order }) : null;
+      /* the signature is checked over the order id held in OUR database */
+      if (!known || !ID.test(payment) || !same(await hmac(keySecret, `${known.order}|${payment}`), String(body.signature || ""))) {
         return reply.json({ error: "We could not verify the payment." }, 400);
       }
-      if (!(await markPaid(deps.db(), String(order_id), String(payment_id)))) return reply.json({ error: "Booking not found." }, 404);
+      const p = await razorpay<Payment>(`payments/${payment}`);
+      if (p.order_id !== known.order || p.amount !== known.amount || p.currency !== "INR") {
+        console.error("Payment does not match the booking", payment, known.order);
+        return reply.json({ error: "We could not verify the payment." }, 400);
+      }
+      if (p.status !== "captured") return reply.json({ error: "Your payment is still being processed." }, 409);
+      const result = await record(p);
+      if (result === "refund_needed") return reply.json({ error: "That table is no longer free. We will refund your advance." }, 409);
+      if (result !== "paid" && result !== "already" && result !== "restored") return reply.json({ error: "We could not verify the payment." }, 400);
       return reply.json({ ok: true });
     }
 
@@ -102,15 +150,11 @@ export const createHandler = (deps: Deps & { db: () => Db }) => async (req: Requ
       if (held.error) return reply.json({ error: guestMessage(held.error, SORRY) }, 400);
       const { id, amount } = held.data as { id: string; amount: number };
       try {
-        const res = await deps.fetch("https://api.razorpay.com/v1/orders", {
+        const order = await razorpay<{ id: string }>("orders", {
           method: "POST",
-          headers: { Authorization: "Basic " + btoa(`${keyId}:${keySecret}`), "Content-Type": "application/json" },
           body: JSON.stringify({ amount, currency: "INR", receipt: id, payment_capture: 1, notes: { booking_id: id } }),
         });
-        if (!res.ok) throw new Error(`Razorpay order failed: ${res.status} ${await res.text()}`);
-        const order = await res.json();
-        const attached = await deps.rpc("attach_order", { p_booking: id, p_order: order.id });
-        if (attached.error) throw new Error(attached.error.message);
+        await call("attach_order", { p_booking: id, p_order: order.id });
         return reply.json({ order_id: order.id, key_id: keyId, amount, release_token: token });
       } catch (e) {
         console.error(e);
