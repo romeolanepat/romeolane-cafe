@@ -24,7 +24,7 @@ server.listen(8790, async () => {
     p.errors = []; p.on('pageerror', e => p.errors.push(e.message));
     await p.route(/cdn\.jsdelivr/, r => r.fulfill({ contentType: 'text/javascript', body: supabase(mode) }));
     await p.route(/challenges\.cloudflare/, r => r.fulfill({ contentType: 'text/javascript', body: turnstile }));
-    await p.route(/config\.js/, r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(root, 'config.js'), 'utf8').replace("turnstileSiteKey: ''", `turnstileSiteKey: '${key}'`) }));
+    await p.route(/config\.js/, r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(root, 'config.js'), 'utf8').replace(/turnstileSiteKey: '[^']*'/, `turnstileSiteKey: '${key}'`) }));
     await p.goto('http://localhost:8790/' + file); await p.waitForTimeout(900);
     return p;
   }
