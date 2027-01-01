@@ -86,5 +86,5 @@ To open the site, **only when the owner asks**: delete `middleware.js` (and drop
 ## Security work (started January 2027)
 Phases with the owner's approval after each; do not push to `main`, deploy or migrate without it. Phase 1 (booking and
 enquiry API behind Edge Functions, server switch `private.app_config.bookings_open`, tester code, Turnstile, limits) is
-written and tested on the session branch, **not deployed**. Tests: `tests/phase1/run.sh` and `node tests/phase1/forms.test.js`.
+written and tested on the session branch; **migration 1a applied on 1 January 2027** (additive), functions and site **not deployed**, migration 1b not run. Tests: `tests/phase1/run.sh` and `node tests/phase1/forms.test.js`.
 Before the first migration the owner takes a database backup kept outside the repo.
