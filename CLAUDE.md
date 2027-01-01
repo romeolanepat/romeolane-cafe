@@ -61,7 +61,7 @@ To open the site, **only when the owner asks**: delete `middleware.js` (and drop
 
 ## Still to do
 **Before taking real money**
-1. Add the Razorpay webhook (test mode first): URL `https://gkbrxrcspzavnxzfbmpk.supabase.co/functions/v1/payments`, events
+1. Done in test mode; repeat in live mode: URL `https://gkbrxrcspzavnxzfbmpk.supabase.co/functions/v1/payments`, events
    `payment.captured` and `order.paid`, secret saved as `RAZORPAY_WEBHOOK_SECRET`. Without it, a payment completed after the
    guest's browser closes is not recorded. Never tested with a real event.
 2. Make the database refuse unpaid online bookings once live keys are in (the form asks for payment, but that is in the browser).
@@ -91,5 +91,6 @@ behind the private link; set it to false when testing ends. Migration 1b was run
 The client address comes from `cf-connecting-ip` (checked in the logs: forged headers do not replace it). Before the first migration the owner takes a database backup kept outside the repo.
 Phase 2 (payments: one `apply_payment` function, Razorpay checked before any hold is cancelled, webhook processed once,
 refunds and alerts shown in admin, 5-minute `pg_cron` check) is **live since 1 January 2027** (migrations 2a, 2b, 2c and the
-function). The Razorpay webhook (test mode) is still to be added by the owner, with refund events too.
+function). The Razorpay test-mode webhook is set up and was seen working (1 January 2027). Live keys will need their own
+live-mode webhook.
 Tests: `tests/run.sh` (server) and `node tests/phase1/forms.test.js`.
